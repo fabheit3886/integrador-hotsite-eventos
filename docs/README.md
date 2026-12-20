@@ -1,6 +1,6 @@
 # CajuFestival · Requisitos e modelagem de dados
 
-Versão 0.1 para revisão da equipe. O objetivo é ligar a programação à venda de ingressos sem repetir horários, preços e saldos em cada tela.
+Versão 0.2 para revisão da equipe. O objetivo é ligar a programação à venda de ingressos sem repetir horários, preços e saldos em cada tela.
 
 [Line-up Dunas](https://www.figma.com/design/CYwE9Gmi7VeJGqB2boibiY/Caju?node-id=20602-69) · [Mapa Oásis](https://www.figma.com/design/CYwE9Gmi7VeJGqB2boibiY/Caju?node-id=20603-195) · [Ingressos](https://www.figma.com/design/CYwE9Gmi7VeJGqB2boibiY/Caju?node-id=20603-369) · [Carrinho](https://www.figma.com/design/CYwE9Gmi7VeJGqB2boibiY/Caju?node-id=20603-494)
 
@@ -20,6 +20,15 @@ A página inicial e a página de ingressos do repositório apresentam conteúdo 
 | RF08 | Comprador | Consultar apenas seus pedidos e ingressos, mesmo acessando um endereço direto. |
 | RF09 | Organização | Cadastrar edições, palcos, setores, artistas e apresentações. Impedir sobreposição de shows no mesmo palco e do mesmo artista. |
 | RF10 | Organização | Consultar vendas e vagas por edição, palco e setor. Impedir redução de capacidade abaixo do total comprometido. |
+| RF11 | Visitante | Escolher diária com data ou passe dos três dias. Mostrar as datas cobertas e recalcular as opções quando o setor mudar. |
+| RF12 | Visitante | Comparar inteira, meia e social no lote vigente. Exibir preço final e condição de acesso de cada opção antes da inclusão. |
+| RF13 | Comprador | Ver prazo da reserva, cancelar enquanto pendente e repetir pagamento recusado dentro do prazo. Exibir claramente que se trata de simulação. |
+| RF14 | Comprador | Consultar código, setor, categoria e datas válidas de cada ingresso. Distinguir dias disponíveis dos já usados. |
+| RF15 | Administrador | Configurar calendário, capacidade por setor e dia, produtos, lotes, limites, preços e condições. Bloquear publicação incompleta. |
+| RF16 | Administrador | Pausar vendas, pesquisar pedido por referência e consultar transições. Registrar autor, data e motivo de alterações administrativas. |
+| RF17 | Administrador | Filtrar o painel por edição, dia, palco, setor, lote e categoria. Separar ingressos vendidos, vagas comprometidas, entradas realizadas e receita simulada. |
+| RF18 | Administrador | Simular leitura de ingresso, conferir condição da categoria e registrar somente entradas autorizadas. |
+| RF19 | Usuário | Encerrar sessão e recuperar acesso com link temporário de uso único. Cadastro público cria somente compradores. |
 
 **Qualidade.** Navegação por teclado com foco visível. Mapas com lista textual equivalente e identificação por número, além da cor. Preservar o histórico de venda ao alterar preços. Testar duas compras concorrentes para a última vaga. Registrar mudanças de estado com horário e identificador do pedido.
 
@@ -34,105 +43,273 @@ Os números são locais a cada palco. O setor 04 existe nos dois mapas e tem pre
 | 03 | Cadeira superior | R$ 220 | Mezanino | R$ 190 |
 | 04 | Setores laterais | R$ 160 | Setores laterais | R$ 120 |
 
-### Hipóteses para validar antes do banco físico
 
-| Tema | Proposta inicial | O que muda se a regra for outra |
-|---|---|---|
-| Validade | Um ingresso cobre os três dias em um setor de um palco. | Venda diária exige datas de acesso e controle de capacidade por dia. Um passe geral precisa reservar todas as áreas abrangidas. |
-| Tarifa | R$ 18 por pedido. O protótipo de uma unidade não define a regra para várias. | Se for por unidade, registrar a tarifa no item e multiplicar pela quantidade. |
-| Lugares | Venda por capacidade. Os textos antigos mencionam cadeiras numeradas. | Se houver escolha de lugar, incluir assento e reserva exclusiva por assento antes de abrir vendas. |
-| Carrinho | Uma edição por pedido, com vários setores. Carrinho anônimo fica na sessão até a identificação. | Se for necessário recuperar em outro aparelho, persistir carrinho e itens por usuário. |
-| Pagamento | Simulado para uso acadêmico, com reserva de 15 minutos a validar. | Integração real, estorno e transferência exigem regras próprias. |
+## 3. Regras de negócio
 
-Capacidades, horários, ano da edição e planta definitiva aguardam confirmação. Não inferir lotação pelo tamanho dos desenhos. Meia-entrada, lotes e descontos ficam pendentes de definição.
+**Decisões confirmadas.** Diárias e passe de três dias, inteira, meia e social, venda por lotes, escolha por setor sem cadeira marcada, painel administrativo e pagamento exclusivamente simulado.
 
-## 3. Modelo conceitual
+**Premissas revisáveis.** Cada produto vale para um setor de um palco. Um passe dá uma entrada por dia. Reserva de 15 minutos, taxa de R$ 18 por pedido, uma edição por carrinho e uma cota de lote compartilhada pelas três categorias. São propostas para a primeira versão. Os valores da tabela anterior são referências visuais. Ainda faltam preços por duração e lote, capacidades, calendário definitivo, critérios de meia e contrapartida social.
 
-Uma edição representa uma realização do festival. Cada palco pertence àquela edição. A apresentação resolve a relação muitos para muitos entre palco e artista, guardando o horário. O item de pedido resolve a relação entre pedido e setor, preservando as condições da compra.
+### Catálogo e agenda
+
+- **RN01.** Uma edição publicada tem três datas distintas, um palco principal e o secundário. Código do setor é único dentro do palco. O número 04 isolado nunca identifica um setor.
+- **RN02.** Uma apresentação pertence ao dia e ao palco da mesma edição. Início menor que fim, dentro da janela operacional do dia, inclusive quando atravessa a meia-noite. Impedir intervalos simultâneos do mesmo artista ou palco. Shows consecutivos podem compartilhar o instante de término e início.
+- **RN03.** Cada setor pode oferecer três diárias e um passe. A diária referencia um dia e o passe cobre todos os dias da edição. Datas e vínculos ficam imutáveis após a primeira reserva. O mapa e a lista usam o mesmo identificador.
+
+### Preço, lotes e benefícios
+
+- **RN04.** Cada produto tem lotes numerados. Escolher o primeiro em ordem crescente dentro da janela de venda, habilitado e com saldo. Uma pausa do produto bloqueia todos os lotes. Encerrar vendas até a abertura do primeiro dia coberto. Usar início inclusivo e fim exclusivo.
+- **RN05.** Cada lote possui limite próprio de unidades e três ofertas, uma por categoria. Inteira usa o preço-base, meia usa metade com arredondamento comercial para centavos e social usa preço configurado. Exigir condição de comprovação para meia e social antes da publicação. Uma unidade recebe uma única categoria. O projeto não fixa documentos ou doações.
+- **RN06.** Se o lote tiver duas unidades e forem solicitadas três, oferecer reduzir a quantidade ou revisar outra oferta. Nunca dividir silenciosamente entre preços. Uma reserva válida conserva seu preço até expirar. Com a devolução de vagas, um lote anterior ainda habilitado e dentro do prazo pode voltar a aparecer.
+- **RN07.** Agrupar itens pela oferta. Congelar valor unitário, condição e taxa no fechamento. Total = soma de quantidade × valor unitário + taxa única. O preço do passe é próprio. Mudanças posteriores não alteram pedidos antigos.
+
+### Capacidade e concorrência
+
+- **RN08.** Saldo físico por setor e dia = capacidade − unidades pagas − reservas pendentes válidas que cobrem aquele dia. Saldo comercial por lote = limite − unidades pagas ou reservadas no lote. A venda possível é o menor entre o saldo do lote e os saldos físicos das datas cobertas.
+- **RN09.** Somar a demanda de todos os itens por setor/dia e por lote antes de reservar. Bloquear os registros de capacidade e depois os lotes em ordem de id, reler saldos e gravar tudo na mesma transação. Se uma data falhar, desfazer a reserva inteira. Usar a mesma ordem nas alterações de capacidade e na confirmação. O carrinho não consome vagas.
+- **RN10.** Exemplo com 8, 2 e 5 vagas livres e saldo comercial de 10 passes. Cabem 2 passes. Um passe mais duas diárias do segundo dia exige 3 vagas nesse dia e deve ser recusado. Dois passes aprovados deixam 6, 0 e 3 vagas. A venda de diárias no primeiro dia continua possível.
+
+### Pedido, pagamento e acesso
+
+- **RN11.** O visitante mantém o carrinho na sessão. A identificação é obrigatória para reservar. A chave de confirmação do comprador impede criar dois pedidos no duplo clique. Pedido pendente nasce com itens, prazo e histórico. Editar depois de reservar exige cancelar e revisar uma nova seleção.
+- **RN12.** O simulador aceita aprovação, recusa ou ausência de resposta. Não coletar cartão ou enviar cobranças. Recusa mantém a reserva até o prazo. Cancelamento ou expiração libera saldo físico e comercial. Uma reserva vencida deixa de contar mesmo antes da rotina de expiração.
+- **RN13.** Processar a resposta sob bloqueio do pedido, conferindo referência, valor e prazo. No instante do vencimento já é tarde. Ignorar respostas duplicadas e registrar retorno tardio sem emitir. Uma única aprovação efetiva por pedido. Pagamento, histórico e ingressos são gravados juntos.
+- **RN14.** Emitir um código por unidade. O passe gera um código e até três entradas distintas. Validar pagamento, data, setor e benefício antes de registrar entrada. Falha de comprovação não consome o acesso. Não armazenar cópia do comprovante.
+- **RN15.** Administrador não pode apagar itens vendidos, baixar limites abaixo do comprometido ou promover contas pelo formulário público. Pausar vendas preserva reservas válidas. Reembolso, transferência, gateway real e assentos numerados ficam fora desta versão.
+
+## 4. Casos de uso e navegação
+
+Mapa de casos de uso por ator. O comprador também pode executar as ações públicas. A identificação acontece somente ao reservar.
 
 ```mermaid
-erDiagram
-  EDICAO ||--o{ PALCO : organiza
-  PALCO ||--o{ SETOR : possui
-  PALCO ||--o{ APRESENTACAO : recebe
-  ARTISTA ||--o{ APRESENTACAO : realiza
-  EDICAO ||--o{ PEDIDO : agrupa
-  USUARIO ||--o{ PEDIDO : faz
-  PEDIDO ||--|{ ITEM_PEDIDO : contem
-  SETOR ||--o{ ITEM_PEDIDO : identifica
-  PEDIDO ||--o{ PAGAMENTO : registra
-  ITEM_PEDIDO ||--o{ INGRESSO : gera
-  PEDIDO ||--|{ HISTORICO_PEDIDO : acumula
+flowchart LR
+ V[Visitante] --> A([Consultar agenda e mapa])
+ V --> B([Montar carrinho])
+ C[Comprador] --> B
+ C --> D([Reservar pedido])
+ D -. requer .-> E([Autenticar])
+ C --> F([Simular pagamento])
+ C --> G([Consultar ingressos])
+ O[Administrador] --> H([Gerir agenda e vendas])
+ O --> I([Consultar indicadores])
+ O --> J([Validar entrada])
 ```
 
-Cada pedido nasce com pelo menos um item e um registro de criação. Pode haver várias tentativas de pagamento e no máximo uma aprovação. Um item ainda sem pagamento tem zero ingressos. Após aprovação, o total emitido deve igualar a quantidade comprada.
+**UC01 · Comprar.** Pré-condição de edição publicada. Escolher palco, setor, duração, data quando diária, categoria e quantidade. Revisar lote e total, identificar-se e confirmar. Se preço ou disponibilidade mudar, retornar à revisão sem reservar. Se aprovado, abrir Meus ingressos. Se recusado, permitir nova tentativa enquanto houver prazo.
 
-## 4. Modelo relacional e dicionário
+**UC02 · Publicar vendas.** Administrador configura dias, capacidades e produtos. Cadastra lotes e categorias, visualiza a oferta e publica. Se faltar capacidade cadastrada, preço ou condição obrigatória, manter rascunho e indicar o campo. Capacidade zero representa indisponibilidade.
 
-Proposta para MySQL ou MariaDB com InnoDB. PK indica chave primária, FK indica chave estrangeira e UQ indica unicidade. Cada id é BIGINT sem sinal, assim como a FK correspondente. Valores monetários em DECIMAL(10,2), datas com hora em DATETIME armazenadas em UTC e exibidas em America/Fortaleza. Textos em utf8mb4. Campos obrigatórios, exceto os marcados com ?.
+**UC03 · Validar entrada.** Administrador escolhe setor e dia, consulta código e confere a condição. Registrar o acesso com operador e horário ou exibir motivo de recusa. Duas leituras simultâneas permitem uma entrada.
 
-| Tabela | Chaves e relacionamentos | Demais campos |
-|---|---|---|
-| edicao | id PK, slug UQ | nome, local, cidade, uf, inicio, fim, status, taxa, historia? |
-| palco | id PK, edicao_id FK → edicao, UQ(edicao_id, nome) | nome, papel, mapa_url? |
-| artista | id PK, slug UQ | nome_artistico, foto_url?, biografia? |
-| apresentacao | id PK, palco_id FK → palco, artista_id FK → artista | inicio, fim, destaque, ordem_exibicao |
-| setor | id PK, palco_id FK → palco, UQ(palco_id, codigo) | codigo CHAR(2), nome, descricao, capacidade INT, preco, ativo |
-| usuario | id PK, email UQ | nome, senha_hash, nascimento?, perfil, criado_em |
-| pedido | id PK, usuario_id FK → usuario, edicao_id FK → edicao | status, taxa_aplicada, criado_em, expira_em |
-| item_pedido | id PK, pedido_id FK → pedido, setor_id FK → setor, UQ(pedido_id, setor_id) | quantidade INT, preco_unitario |
-| pagamento | id PK, pedido_id FK → pedido, referencia UQ | valor, status, criado_em, processado_em? |
-| ingresso | id PK, item_pedido_id FK → item_pedido, codigo UQ, UQ(item_pedido_id, sequencia) | sequencia INT, status, emitido_em |
-| historico_pedido | id PK, pedido_id FK → pedido | status, registrado_em, motivo? |
+### Diagrama de atividades
 
-### Restrições e consultas
+```mermaid
+flowchart TD
+ A[Escolher setor] --> B{Duração}
+ B -->|Diária| C[Selecionar data]
+ B -->|Passe| D[Exibir três datas]
+ C --> E[Escolher categoria e quantidade]
+ D --> E
+ E --> F[Revisar e entrar]
+ F --> G{Oferta e saldo válidos?}
+ G -->|Não| E
+ G -->|Sim| H[Reservar]
+ H --> I[Simular pagamento]
+ I --> J{Resultado}
+ J -->|Aprovado a tempo| K[Emitir ingressos]
+ J -->|Recusado no prazo| I
+ J -->|Expirado ou cancelado| L[Liberar vagas]
+```
 
-- Valores e capacidade não negativos, quantidade positiva, fim posterior ao início. Apresentações dentro da edição. Validar conflitos de intervalos ao editar a agenda.
-- Publicar apenas com um palco principal. O papel do palco define a apresentação visual. Não gravar HTML dos slides.
-- Validar que todos os setores pertencem à edição do pedido pela relação setor → palco → edição. Uma FK isolada de setor não garante isso.
-- Manter os preços dos itens e a taxa congelados na criação do pedido. Total = soma de quantidade × preço unitário + taxa aplicada. Não recalcular pelo catálogo.
-- Usar perfis comprador e organizador. Não guardar senha em texto puro nem dados de cartão. Desativar setores com histórico em vez de apagá-los.
-- Indexar apresentação por (palco_id, inicio) e (artista_id, inicio), pedido por (usuario_id, criado_em) e (status, expira_em), item por (setor_id, pedido_id).
-- Para o relatório de vendas, somar itens de pedidos pagos agrupados por setor. Somar taxas uma vez por pedido. Juntar diretamente tentativas de pagamento e ingressos pode duplicar a receita.
+### Diagrama de sequência
 
-## 5. Fluxo de reserva e compra
+```mermaid
+sequenceDiagram
+ actor C as Comprador
+ participant S as Serviço de pedidos
+ participant B as Banco
+ participant P as Simulador
+ C->>S: Confirmar seleção e chave
+ S->>B: Bloquear saldos e validar demanda agregada
+ alt Falta vaga ou mudou o preço
+ B-->>S: Desfazer transação
+ S-->>C: Solicitar revisão
+ else Oferta válida
+ S->>B: Gravar reserva e confirmar transação
+ S-->>C: Mostrar total e prazo
+ C->>S: Solicitar simulação
+ S->>P: Enviar referência e total
+ P-->>S: Responder tentativa
+ S->>B: Bloquear pedido e conferir prazo
+ alt Aprovação inédita no prazo
+ S->>B: Pagar e emitir na mesma transação
+ S-->>C: Disponibilizar códigos
+ else Recusa, repetição ou atraso
+ S->>B: Registrar resultado sem nova emissão
+ S-->>C: Exibir estado atual
+ end
+ end
+```
+
+### Estados do pedido
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Carrinho
-  Carrinho --> Revisao : entrar ou criar conta
-  Revisao --> Carrinho : ajustar seleção
-  Revisao --> Pendente : reservar vagas
-  Pendente --> Pendente : tentativa recusada dentro do prazo
-  Pendente --> Pago : aprovação válida
-  Pendente --> Expirado : prazo encerrado
-  Pendente --> Cancelado : desistência
-  Pago --> [*] : emitir ingressos
-  Expirado --> [*]
-  Cancelado --> [*]
+ [*] --> Pendente
+ Pendente --> Pendente : Recusa no prazo
+ Pendente --> Pago : Aprovação válida
+ Pendente --> Expirado : Fim do prazo
+ Pendente --> Cancelado : Desistência
+ Pago --> [*]
+ Expirado --> [*]
+ Cancelado --> [*]
 ```
 
-Carrinho e revisão são estados da interface. O pedido persistido começa em pendente. Cada tentativa registra o próprio resultado, inclusive recusa.
+## 5. Modelo conceitual e DER
 
-1. Ao confirmar, iniciar transação e bloquear as linhas dos setores em ordem crescente de id. Revalidar preço, edição e disponibilidade de todos os itens.
-2. Vagas livres = capacidade − unidades pagas − unidades pendentes ainda no prazo. Carrinho sem confirmação não bloqueia vaga. Se faltar um setor, desfazer toda a reserva.
-3. Gravar pedido, itens e histórico juntos. Encerrar a transação antes de esperar o pagamento.
-4. Na aprovação, bloquear os mesmos setores e o pedido, conferir referência, prazo, estado e valor. Gravar pagamento aprovado, mudança de estado, histórico e ingressos na mesma transação. Uma repetição da confirmação devolve o resultado anterior.
-5. Cancelamento ou expiração libera a reserva uma única vez. Uma aprovação tardia exige reconciliação e não pode gerar ingresso automaticamente.
+O diagrama foi dividido pela responsabilidade das entidades. Edição, dia e oferta conectam os dois blocos. As cardinalidades permitem preparar o catálogo em rascunho. As regras de publicação restringem o conjunto final.
 
-## 6. Casos de teste para a implementação
+### Programação, estoque e preços
 
-| Cenário | Resultado esperado |
-|---|---|
-| Selecionar 04 no Oásis e depois abrir Dunas | Não levar o valor de R$ 120 para o setor de R$ 160. |
-| Comprar duas pistas Oásis | R$ 600 + R$ 18 = R$ 618 e dois códigos diferentes após aprovação. |
-| Comprar uma pista Premium e um mezanino da mesma edição | R$ 420 + R$ 190 + R$ 18 = R$ 628. Uma taxa e dois setores debitados. |
-| Mudar o preço após a compra | Histórico mantém o preço original. |
-| Dois compradores tentam reservar a última vaga | Apenas uma reserva é confirmada. |
-| Repetir a aprovação do mesmo pagamento | Nenhum ingresso ou pagamento aprovado em duplicidade. |
-| Abrir pedido de outra pessoa | Acesso negado. |
-| Show termina às 20h e outro começa às 20h no mesmo palco | Permitido. Início às 19h59 deve ser rejeitado. |
+```mermaid
+erDiagram
+  EDICAO ||--o{ DIA : possui
+  EDICAO ||--o{ PALCO : possui
+  DIA ||--o{ APRESENTACAO : possui
+  PALCO ||--o{ APRESENTACAO : possui
+  ARTISTA ||--o{ APRESENTACAO : possui
+  PALCO ||--o{ SETOR : possui
+  SETOR ||--o{ CAPACIDADE : possui
+  DIA ||--o{ CAPACIDADE : possui
+  SETOR ||--o{ PRODUTO : possui
+  PRODUTO ||--|{ COBERTURA : possui
+  DIA ||--o{ COBERTURA : possui
+  PRODUTO ||--o{ LOTE : possui
+  LOTE ||--o{ OFERTA : possui
+```
 
-## 7. Ordem de trabalho
+**Capacidade** liga setor e dia. **Cobertura** liga produto e dia. São relações diferentes. A primeira informa quantas pessoas cabem e a segunda determina quais saldos consultar. Uma oferta identifica categoria e preço em um lote específico.
 
-Primeiro validar validade, tarifa e assentos. Depois definir dados de teste e revisar o modelo físico com as restrições escolhidas. Em seguida preparar o banco de desenvolvimento, testar reservas concorrentes e só então integrar as telas. Esta versão documenta a proposta e não executa migrações.
+### Conta, vendas e controle de entrada
+
+```mermaid
+erDiagram
+  USUARIO ||--o{ RECUPERACAO : possui
+  USUARIO ||--o{ PEDIDO : possui
+  EDICAO ||--o{ PEDIDO : possui
+  PEDIDO ||--|{ ITEM_PEDIDO : possui
+  OFERTA ||--o{ ITEM_PEDIDO : possui
+  PEDIDO ||--o{ PAGAMENTO : possui
+  PEDIDO ||--|{ HISTORICO_PEDIDO : possui
+  ITEM_PEDIDO ||--o{ INGRESSO : possui
+  INGRESSO ||--o{ ENTRADA : possui
+  DIA ||--o{ ENTRADA : possui
+  USUARIO ||--o{ ENTRADA : valida
+  USUARIO ||--o{ AUDITORIA : possui
+```
+
+O item vincula o pedido à oferta. Um item de quantidade dois gera dois ingressos após aprovação. Cada ingresso se relaciona com os dias efetivamente usados por meio de entrada. O usuário na entrada representa o operador.
+
+### Diagrama de classes do domínio
+
+```mermaid
+classDiagram
+ class Produto {
+   +datasCobertas()
+   +consultarDisponibilidade()
+ }
+ class Lote {
+   +saldoComercial()
+ }
+ class Oferta {
+   +precoVigente()
+ }
+ class Pedido {
+   +calcularTotal()
+   +reservar()
+   +expirar()
+   +cancelar()
+ }
+ class ItemPedido {
+   +subtotal()
+ }
+ class Pagamento {
+   +simular()
+ }
+ class Ingresso {
+   +validarEntrada()
+ }
+ Produto "1" --> "*" Lote
+ Lote "1" --> "*" Oferta
+ Pedido "1" *-- "1..*" ItemPedido
+ ItemPedido "*" --> "1" Oferta
+ Pedido "1" --> "*" Pagamento
+ ItemPedido "1" --> "*" Ingresso
+```
+
+## 6. Modelo relacional e dicionário
+
+Proposta lógica para MySQL ou MariaDB com InnoDB e utf8mb4. Cada tabela possui id BIGINT UNSIGNED como PK. Cada campo listado em Chaves estrangeiras referencia o id da entidade homônima, com o mesmo tipo. UQ significa unicidade e ? indica campo opcional.
+
+| Tabela | Chaves estrangeiras | Atributos e restrições |
+|---|---|---|
+| edicao | — | slug UQ, nome, local, cidade, uf, inicio, fim, taxa, status, historia? |
+| dia | edicao_id | data_local, abertura, encerramento, UQ(edicao_id, data_local) |
+| palco | edicao_id | nome, papel, mapa_url?, UQ(edicao_id, nome) |
+| artista | — | slug UQ, nome_artistico, foto_url?, biografia? |
+| apresentacao | dia_id, palco_id, artista_id | inicio, fim, destaque BOOL, ordem INT |
+| setor | palco_id | codigo CHAR(2), nome, descricao, ativo BOOL, UQ(palco_id, codigo) |
+| capacidade | setor_id, dia_id | limite INT, UQ(setor_id, dia_id) |
+| produto | setor_id | duracao, status, rotulo, UQ(setor_id, rotulo) |
+| cobertura | produto_id, dia_id | UQ(produto_id, dia_id) |
+| lote | produto_id | numero INT, inicio, fim, limite INT, status, UQ(produto_id, numero) |
+| oferta | lote_id | categoria, preco, condicao?, UQ(lote_id, categoria) |
+| usuario | — | email UQ, nome, senha_hash, nascimento?, perfil, criado_em |
+| recuperacao | usuario_id | token_hash UQ, expira_em, usado_em? |
+| pedido | usuario_id, edicao_id | referencia UQ, chave_confirmacao, taxa_aplicada, status, criado_em, expira_em, UQ(usuario_id, chave_confirmacao) |
+| item_pedido | pedido_id, oferta_id | quantidade INT, preco_unitario, condicao_aplicada?, UQ(pedido_id, oferta_id) |
+| pagamento | pedido_id | referencia UQ, valor, resultado, criado_em, processado_em? |
+| historico_pedido | pedido_id | status, registrado_em, motivo? |
+| ingresso | item_pedido_id | codigo UQ, sequencia INT, emitido_em, UQ(item_pedido_id, sequencia) |
+| entrada | ingresso_id, dia_id, usuario_id | registrado_em, UQ(ingresso_id, dia_id) |
+| auditoria | usuario_id | entidade, registro_id, acao, antes_json?, depois_json?, motivo, registrado_em |
+
+### Integridade e implementação futura
+
+- Dinheiro em DECIMAL(10,2) não negativo. Quantidades e sequências positivas. Capacidades não negativas. Datas locais e nascimento em DATE. Instantes em DATETIME UTC com apresentação em America/Fortaleza. Textos curtos em VARCHAR, descrições longas em TEXT.
+- Domínios controlados para perfil (comprador, administrador), duração (diária, passe), categoria (inteira, meia, social), pedido (pendente, pago, expirado, cancelado) e tentativa (iniciada, aprovada, recusada, tardia). Produto admite rascunho, publicado, pausado e encerrado. Lote pode ser habilitado ou desabilitado. Vigência e esgotamento são calculados.
+- Usar FK com exclusão restrita para histórico. Verificar em transação que palco, dia, capacidade, cobertura e pedido pertencem à mesma edição. Exigir uma capacidade para cada par setor/dia coberto. Impedir dois produtos do mesmo setor com a mesma cobertura, mesmo com rótulos diferentes.
+- Preço vigente vem da oferta. Ao alterar a inteira, recalcular a meia antes de publicar. Após uso, preservar vínculos, categoria e datas. A reserva é representada por pedido pendente e itens. Não manter um segundo contador de vagas sem reconciliação.
+- Garantir uma aprovação por pedido com índice único sobre coluna gerada que recebe pedido_id apenas para resultado aprovado e NULL nos demais casos. Rejeitar sequências acima da quantidade. Entrada exige dia presente na cobertura. Auditoria registra o operador e a referência do objeto alterado sem senhas ou tokens.
+- Índices de consulta em apresentacao(palco_id, inicio), apresentacao(artista_id, inicio), pedido(usuario_id, criado_em), pedido(status, expira_em), item_pedido(oferta_id, pedido_id), cobertura(dia_id, produto_id) e entrada(dia_id, registrado_em).
+- Senhas e tokens de recuperação persistidos somente como hash. Aplicar autorização no servidor para cada recurso. Bloquear reutilização e vencimento do link de recuperação. Testar uso por teclado, foco visível, mensagens de erro associadas aos campos e seleção de setor sem depender de cores.
+
+## 7. Relatórios e testes de aceitação
+
+**Painel.** Somar quantidades de itens pagos para vendas, unidades cobertas por dia para ocupação comprometida e registros de entrada para presença. Mostrar reservas dentro do prazo em coluna própria. Somar os subtotais dos itens pagos e adicionar taxas uma vez por pedido. Em filtros por setor ou lote, mostrar receita dos itens sem ratear taxas. Separar dia da venda de dia de acesso. Nunca somar o preço integral de um passe três vezes ao cruzar a cobertura.
+
+| Caso | Regra | Resultado verificável |
+|---|---|---|
+| T01 | RN01–03 | Trocar 04 do Oásis por Dunas limpa a seleção. Uma diária não aparece em outra data. |
+| T02 | RN02 | Show que termina às 20h permite outro às 20h. Às 19h59, bloquear conflito de artista ou palco. |
+| T03 | RN04–06 | Com uma unidade restante, solicitar duas não avança silenciosamente de lote. Após a última venda, mostrar o próximo lote habilitado e vigente. |
+| T04 | RN05–07 | Em dados de ensaio com inteira de R$ 300, meia de R$ 150 e social de R$ 190, uma de cada soma R$ 658 com a taxa proposta. |
+| T05 | RN08–10 | Reproduzir os saldos 8, 2 e 5. Recusar a combinação que exige três vagas no segundo dia sem reduzir os outros saldos. |
+| T06 | RN09 | Dois compradores disputam uma vaga, um por passe e outro por diária. Só um pedido obtém a reserva. |
+| T07 | RN11–13 | Duplo clique gera um pedido. Recusa permite repetir. Duas respostas de aprovação geram um único conjunto de códigos. |
+| T08 | RN12–13 | Aprovação no instante da expiração não emite. Vagas e cota voltam a ficar disponíveis conforme a janela do lote. |
+| T09 | RN14 | Um passe usado no primeiro dia recusa nova leitura nesse dia e admite a leitura no seguinte. Diária de outro dia é rejeitada. |
+| T10 | RN14 | Sem comprovação exigida, recusar sem criar entrada. Após conferência válida, aceitar. |
+| T11 | RN15 | Comprador não acessa painel ou pedido alheio. Administrador não reduz capacidade abaixo do comprometido. |
+| T12 | RN07–10 | Um passe pago, usado duas vezes em dias distintos, representa uma venda, três vagas-dia e duas presenças. |
+| T13 | RF19 | Link vencido ou reutilizado falha. Após sair, telas privadas exigem nova sessão. |
+
+## 8. Impacto no protótipo
+
+- **Ingressos** precisa de duração, data da diária, lote, categoria, quantidade e condição de acesso. Mostrar quais dias estão esgotados.
+- **Carrinho** precisa de resumo por oferta, alteração de quantidade, aviso de troca de lote e retorno após login.
+- **Compra** precisa de revisão, contagem da reserva, simulador, tela de recusa, expiração e confirmação.
+- **Conta** precisa de pedidos, códigos e utilização por dia.
+- **Administração** precisa de agenda, capacidade diária, editor de produtos e lotes, indicadores, consulta de pedidos e validação de entrada.
+
+Esta etapa cobre especificação e modelagem. Os cenários são critérios para os testes futuros. Não foram executadas migrações ou vendas.
