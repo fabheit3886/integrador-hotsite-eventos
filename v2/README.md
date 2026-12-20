@@ -2,12 +2,14 @@
 
 Primeira entrega funcional do [modelo do festival](../docs/README.md). O hotsite do primeiro ano segue na raiz. Execute a partir desta pasta, mantendo o diretório de imagens original em ../assets.
 
-## Executar no Windows com Python 3.12
+## Executar no Windows com Python 3.12 e Node.js 22 ou 24
 
 Na raiz da cópia local, com a branch feat/caju-v2 selecionada, use o PowerShell.
 
 ```powershell
 cd v2
+npm ci
+npm run build
 py -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m flask --app app iniciar
@@ -15,6 +17,16 @@ py -m venv .venv
 ```
 
 Abra http://127.0.0.1:5000. Por padrão o banco local é caju.db (SQLite). Em Linux use python3 e .venv/bin/python. O segredo de sessão é temporário. Para manter sessões após reiniciar, defina SECRET_KEY no ambiente com um valor aleatório privado.
+
+## Interface e componentes
+
+Execute `npm run build` depois de editar templates, JavaScript ou estilos. O navegador recebe um único arquivo gerado em `static/dist/`. A pasta é ignorada pelo Git e precisa ser gerada em cada instalação. O build também copia as fontes Roboto e Roboto Condensed e suas licenças para uso local.
+
+- Tailwind 4 cuida de grid, espaçamentos, tipografia e responsividade.
+- daisyUI 5 fornece botões, menus, cartões, campos e alertas. O tema Caju fica em `build.mjs`.
+- `templates/ui.html` reúne macros Jinja de artista, título, campo e token dos formulários.
+- `styles/festival.scss` usa o módulo `styles/_type.sass`. O Dart Sass compila os efeitos personalizados antes de o Tailwind gerar o pacote final.
+- `static/festival.js` controla a contagem, a troca de palcos e os slides. As fotos e a marca vêm do projeto original.
 
 ## MariaDB no XAMPP ou MySQL
 
@@ -34,7 +46,7 @@ O comando iniciar cria tabelas ausentes e inclui a edição de demonstração qu
 | banco.py | Modelo físico com SQLAlchemy Core, índices e restrições |
 | demo.py | Dois palcos, seis artistas, oito setores, 32 produtos, 64 lotes e 192 ofertas |
 | vendas.py | Disponibilidade por data e lote, reserva, simulação e emissão |
-| templates e static | HTML renderizado no servidor e CSS responsivo |
+| templates e static | Jinja, navegação dos palcos e interface responsiva |
 | test_fluxo.py | Testes isolados em SQLite temporário |
 
 A aplicação usa uma transação por operação. No MySQL a reserva bloqueia a linha da edição até confirmar ou desfazer a operação. É uma escolha conservadora para o volume do projeto escolar. SQLite serializa gravações por BEGIN IMMEDIATE. Não há transação aberta durante a espera pelo pagamento.

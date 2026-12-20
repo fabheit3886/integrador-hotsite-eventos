@@ -54,7 +54,7 @@ def pagina(tela='inicio'):
     with engine.begin() as c:
         u = usuario(c)
         op,_,_ = catalogo(c,agora())
-        taxa = c.execute(select(db.edicao.c.taxa).where(db.edicao.c.id==1)).scalar_one()
+        taxa, inicio = c.execute(select(db.edicao.c.taxa,db.edicao.c.inicio).where(db.edicao.c.id==1)).one()
         agenda = consulta(c, """SELECT a.nome_artistico, a.foto_url, p.nome, ap.inicio
             FROM apresentacao ap JOIN artista a ON a.id=ap.artista_id
             JOIN palco p ON p.id=ap.palco_id WHERE p.edicao_id=1 ORDER BY ap.ordem""")
@@ -73,7 +73,7 @@ def pagina(tela='inicio'):
         cesta=session.get('cesta',{})
         subtotal=sum((q*Decimal(v) for q,v in cesta.values()),Decimal(0))
         return render_template('index.html',tela=tela,u=u,op=op,taxa=taxa,cesta=cesta,
-            subtotal=subtotal,agenda=agenda,pedidos=pedidos)
+            subtotal=subtotal,agenda=agenda,inicio=inicio.isoformat(),pedidos=pedidos)
 
 @app.post('/acao/<acao>')
 def mudar(acao):

@@ -1,0 +1,51 @@
+{% if tela=='ingressos' %}
+<small class="font-bold tracking-wider text-primary">12 — 14 SET　 /　 NATAL, RN</small>{{heading('Ingressos')}}
+<p>Escolha o palco, o setor e a duração. A taxa é de {{taxa|brl}} por pedido.</p>
+{% for palco, produtos in op.values()|groupby('palco') %}
+<h2 id="{{'dunas' if palco=='Dunas' else 'oasis'}}" class="mt-12 mb-6 font-display text-4xl font-bold uppercase">Palco {{palco}}</h2><div class="grid items-start gap-6 md:grid-cols-2">
+{% for setor, ofertas in produtos|groupby('setor') %}
+<article class="card gap-4 bg-base-200 p-6"><h3 class="font-display text-3xl font-bold uppercase">{{setor}}</h3>
+{% for pid, grupo in ofertas|groupby('pid') %}{% set a=grupo[0] %}
+<details class="rounded-box bg-base-100 p-4"><summary class="cursor-pointer font-bold hover:text-primary">{{a.rotulo}} · {{'Lote '~a.numero if a.saldo>0 else 'Esgotado'}}</summary>
+{% if a.saldo>0 %}<form class="mt-3 flex flex-wrap items-center gap-4" method="post" action="/acao/adicionar">{{token()}}
+{% for o in grupo %}<label class="w-full"><input class="radio radio-primary radio-sm mr-2" type="radio" name="oferta" value="{{o.id}}" required {{'checked' if loop.first}}> {{o.categoria}} · {{o.preco|brl}}
+{% if o.condicao %}<span class="block pl-8 text-sm text-base-content/75">{{o.condicao}}</span>{% endif %}</label>{% endfor %}
+<label class="w-full">Quantidade<input class="input ml-3 w-20" type="number" min="1" max="{{a.saldo}}" value="1" name="quantidade" required></label>
+<button class="btn btn-primary">Adicionar ao carrinho</button></form>{% endif %}</details>
+{% endfor %}</article>{% endfor %}</div>{% endfor %}
+{% elif tela=='carrinho' %}
+<small class="font-bold tracking-wider text-primary">01　 /　 REVISÃO DO PEDIDO</small>{{heading('Meu carrinho')}}
+<div class="grid items-start gap-6 md:grid-cols-2"><section>
+{% for oid,(q,preco) in cesta.items() %}{% set o=op.get(oid|int) %}
+<article class="card mb-5 gap-3 bg-accent p-6 text-accent-content wrap-anywhere">{% if o %}<small class="font-bold tracking-wider text-secondary">CAJUFESTIVAL　 /　 {{o.palco|upper}}</small>
+<h3 class="font-display text-3xl font-bold uppercase">{{o.setor}}</h3><p>{{o.rotulo}} · {{o.categoria}} · Lote {{o.numero}}</p>
+{% else %}<p>Oferta indisponível. Remova para continuar.</p>{% endif %}
+<b>{{q}} × {{preco|float|brl}}</b>
+<form class="mt-3 flex flex-wrap items-center gap-4" method="post" action="/acao/remover">{{token()}}<button class="btn btn-neutral" name="oferta" value="{{oid}}">Remover</button></form></article>
+{% else %}<p>Seu carrinho está vazio.</p>{% endfor %}
+<a href="/ingressos">← Escolher ingressos</a></section>
+{% if cesta %}<article class="card gap-4 bg-base-200 p-6"><h3 class="font-display text-3xl font-bold uppercase">Resumo do pedido</h3><p>Subtotal　{{subtotal|brl}}</p><p>Taxa única　{{taxa|brl}}</p>
+<h3 class="font-display text-3xl font-bold uppercase">Total　{{(subtotal+taxa)|brl}}</h3><p>Reserva de 15 minutos após a confirmação.</p>
+{% if u %}<form class="mt-3 flex flex-wrap items-center gap-4" method="post" action="/acao/reservar">{{token()}}<button class="btn btn-primary" name="chave" value="{{session.chave}}">Confirmar reserva</button></form>
+{% else %}<a class="btn btn-primary" href="/conta">Entrar para continuar</a>{% endif %}</article>{% endif %}</div>
+{% elif not u %}
+<small class="font-bold tracking-wider text-primary">MINHA CONTA</small>{{heading('Acesso')}}<div class="grid items-start gap-6 md:grid-cols-2">
+{% for acao in ['entrar','cadastrar'] %}
+<article class="card gap-4 bg-base-200 p-6"><h3 class="font-display text-3xl font-bold uppercase">{{'Entrar' if loop.first else 'Criar conta'}}</h3><form class="mt-3 flex flex-wrap items-center gap-4" method="post" action="/acao/{{acao}}">{{token()}}
+{% if loop.last %}{{field('Nome','nome')}}{% endif %}
+{{field('E-mail','email','email')}}
+{{field('Senha','senha','password')}}
+<button class="btn btn-primary">{{acao|capitalize}}</button></form></article>{% endfor %}</div>
+{% else %}
+<small class="font-bold tracking-wider text-primary">MINHA CONTA</small>{{heading( 'Olá, ' ~ u.nome ~ '!')}}<p>{{u.email}}</p>
+<form class="mt-3 flex flex-wrap items-center gap-4" method="post" action="/acao/sair">{{token()}}<button class="btn btn-primary">Sair</button></form>
+<h2 class="my-6 font-display text-4xl font-bold uppercase">Meus pedidos</h2><div class="grid items-start gap-6 md:grid-cols-2">
+{% for p,status,itens,codigos,total,prazo in pedidos %}<article class="card gap-4 bg-base-200 p-6">
+<small class="font-bold tracking-wider text-primary">{{p.referencia|upper}}　 /　 {{status|upper}}</small><h3 class="font-display text-3xl font-bold uppercase">{{total|brl}}</h3>
+{% for i in itens %}<p>{{i.quantidade}} × {{i.palco}} · {{i.nome}}<br>{{i.rotulo}} / {{i.categoria}}</p>
+{% for g in codigos if g.item_pedido_id==i.id %}<div class="card mb-5 gap-3 bg-accent p-6 text-accent-content wrap-anywhere">Ingresso de demonstração<br><b>{{g.codigo}}</b><br>{{i.condicao_aplicada}}</div>{% endfor %}{% endfor %}
+{% if status=='pendente' %}<p>Pagamento simulado · até {{prazo.strftime('%H:%M:%S')}} em Natal</p>
+<form class="mt-3 flex flex-wrap items-center gap-4" method="post" action="/acao/pagamento">{{token()}}<input type="hidden" name="pedido" value="{{p.id}}">
+{% for v in ['aprovar','recusar','expirar','cancelar'] %}<button class="btn btn-primary" name="resultado" value="{{v}}">{{v|capitalize}}</button>{% endfor %}</form>{% endif %}
+</article>{% else %}<p>Nenhum pedido ainda. <a href="/ingressos">Ver ingressos</a></p>{% endfor %}</div>
+{% endif %}

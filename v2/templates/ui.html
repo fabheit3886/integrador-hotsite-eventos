@@ -1,0 +1,12 @@
+{% macro token() %}<input type="hidden" name="csrf" value="{{session.csrf}}">{% endmacro %}
+{% macro field(label,name,type='text') %}
+<label class="grid w-full gap-2 font-medium">{{label}}
+<input class="input input-bordered w-full" name="{{name}}" type="{{type}}" {% if type=='password' %}minlength="8" maxlength="128"{% else %}maxlength="140"{% endif %} required></label>
+{% endmacro %}
+{% macro artist(a,principal=false) %}
+<figure class="relative mx-auto {{'w-[min(70vw,39vh,350px)]' if principal else 'w-full max-w-72'}}">
+<img class="aspect-[547/749] w-full object-contain" src="/assets/{{a.foto_url}}" alt="" width="547" height="749">
+<figcaption class="absolute -inset-x-[6%] bottom-[3%] rounded-lg bg-secondary py-3 text-center font-bold uppercase {{'text-3xl md:text-4xl' if principal else 'text-[clamp(.86rem,3vw,1.7rem)]'}}">{{a.nome_artistico}}</figcaption>
+</figure>
+{% endmacro %}
+{% macro heading(s) %}<h1 class="mb-6 mt-3 font-display text-5xl font-bold uppercase wrap-anywhere md:text-7xl">{{s}}</h1>{% endmacro %}

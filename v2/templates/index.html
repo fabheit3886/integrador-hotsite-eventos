@@ -1,74 +1,28 @@
+{% from 'ui.html' import heading, token, artist, field with context %}
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="caju">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CajuFestival • Natal</title>
-<link rel="stylesheet" href="/static/caju.css">
-{% macro token() %}<input type="hidden" name="csrf" value="{{session.csrf}}">{% endmacro %}
-<header><nav><a class="logo" href="/">Caju<span>Festival</span></a>
-<a href="/#palcos">Line-up</a><a href="/ingressos">Ingressos</a>
-<a href="/conta">{{'Meu perfil' if u else 'Entrar'}}</a><a class="cta" href="/carrinho">Carrinho · {{cesta|length}}</a></nav></header>
-<main>
-{% for msg in get_flashed_messages() %}<p role="status">{{msg}}</p>{% endfor %}
-{% if tela=='inicio' %}
-<section class="hero"><small>12 — 14 SET 2027　 /　 ARENA DAS DUNAS</small>
-<h1>CajuFestival<br><em>em Natal</em></h1><a class="cta" href="/ingressos">Escolher ingresso →</a></section>
-<section id="palcos"><small>PROGRAMAÇÃO　 /　 DOIS PALCOS</small>
-{% for palco in ['Dunas','Oásis'] %}
-<h2>Palco {{palco}}</h2><div class="artists {{'principal' if palco=='Dunas'}}">
-{% for a in agenda if a.nome==palco %}<article class="artist"><img src="/assets/{{a.foto_url}}" alt="">
-<strong>{{a.nome_artistico}}</strong><p>{{12+loop.index0}} SET</p></article>{% endfor %}</div>
-{% endfor %}</section>
-{% elif tela=='ingressos' %}
-<small>12 — 14 SET　 /　 NATAL, RN</small><h1>Ingressos</h1>
-<p>Escolha o palco, o setor e a duração. A taxa é de {{taxa|brl}} por pedido.</p>
-{% for palco, produtos in op.values()|groupby('palco') %}
-<h2>Palco {{palco}}</h2><div class="grid">
-{% for setor, ofertas in produtos|groupby('setor') %}
-<article><h3>{{setor}}</h3>
-{% for pid, grupo in ofertas|groupby('pid') %}{% set a=grupo[0] %}
-<details><summary>{{a.rotulo}} · {{'Lote '~a.numero if a.saldo>0 else 'Esgotado'}}</summary>
-{% if a.saldo>0 %}<form method="post" action="/acao/adicionar">{{token()}}
-{% for o in grupo %}<label><input type="radio" name="oferta" value="{{o.id}}" required {{'checked' if loop.first}}> {{o.categoria}} · {{o.preco|brl}}
-{% if o.condicao %}<span>{{o.condicao}}</span>{% endif %}</label>{% endfor %}
-<label>Quantidade<input type="number" min="1" max="{{a.saldo}}" value="1" name="quantidade" required></label>
-<button>Adicionar ao carrinho</button></form>{% endif %}</details>
-{% endfor %}</article>{% endfor %}</div>{% endfor %}
-{% elif tela=='carrinho' %}
-<small>01　 /　 REVISÃO DO PEDIDO</small><h1>Meu carrinho</h1>
-<div class="grid"><section>
-{% for oid,(q,preco) in cesta.items() %}{% set o=op.get(oid|int) %}
-<article class="ticket">{% if o %}<small>CAJUFESTIVAL　 /　 {{o.palco|upper}}</small>
-<h3>{{o.setor}}</h3><p>{{o.rotulo}} · {{o.categoria}} · Lote {{o.numero}}</p>
-{% else %}<p>Oferta indisponível. Remova para continuar.</p>{% endif %}
-<b>{{q}} × {{preco|float|brl}}</b>
-<form method="post" action="/acao/remover">{{token()}}<button name="oferta" value="{{oid}}">Remover</button></form></article>
-{% else %}<p>Seu carrinho está vazio.</p>{% endfor %}
-<a href="/ingressos">← Escolher ingressos</a></section>
-{% if cesta %}<article><h3>Resumo do pedido</h3><p>Subtotal　{{subtotal|brl}}</p><p>Taxa única　{{taxa|brl}}</p>
-<h3>Total　{{(subtotal+taxa)|brl}}</h3><p>Reserva de 15 minutos após a confirmação.</p>
-{% if u %}<form method="post" action="/acao/reservar">{{token()}}<button name="chave" value="{{session.chave}}">Confirmar reserva</button></form>
-{% else %}<a class="cta" href="/conta">Entrar para continuar</a>{% endif %}</article>{% endif %}</div>
-{% elif not u %}
-<small>MINHA CONTA</small><h1>Acesso</h1><div class="grid">
-{% for acao in ['entrar','cadastrar'] %}
-<article><h3>{{'Entrar' if loop.first else 'Criar conta'}}</h3><form method="post" action="/acao/{{acao}}">{{token()}}
-{% if loop.last %}<label>Nome<input name="nome" maxlength="140" required></label>{% endif %}
-<label>E-mail<input name="email" type="email" required></label>
-<label>Senha<input name="senha" type="password" minlength="8" maxlength="128" required></label>
-<button>{{acao|capitalize}}</button></form></article>{% endfor %}</div>
-{% else %}
-<small>MINHA CONTA</small><h1>Olá, {{u.nome}}!</h1><p>{{u.email}}</p>
-<form method="post" action="/acao/sair">{{token()}}<button>Sair</button></form>
-<h2>Meus pedidos</h2><div class="grid">
-{% for p,status,itens,codigos,total,prazo in pedidos %}<article>
-<small>{{p.referencia|upper}}　 /　 {{status|upper}}</small><h3>{{total|brl}}</h3>
-{% for i in itens %}<p>{{i.quantidade}} × {{i.palco}} · {{i.nome}}<br>{{i.rotulo}} / {{i.categoria}}</p>
-{% for g in codigos if g.item_pedido_id==i.id %}<div class="ticket">Ingresso de demonstração<br><b>{{g.codigo}}</b><br>{{i.condicao_aplicada}}</div>{% endfor %}{% endfor %}
-{% if status=='pendente' %}<p>Pagamento simulado · até {{prazo.strftime('%H:%M:%S')}} em Natal</p>
-<form method="post" action="/acao/pagamento">{{token()}}<input type="hidden" name="pedido" value="{{p.id}}">
-{% for v in ['aprovar','recusar','expirar','cancelar'] %}<button name="resultado" value="{{v}}">{{v|capitalize}}</button>{% endfor %}</form>{% endif %}
-</article>{% else %}<p>Nenhum pedido ainda. <a href="/ingressos">Ver ingressos</a></p>{% endfor %}</div>
-{% endif %}
-</main><footer>CAJUFESTIVAL　 /　 Projeto acadêmico · Dados ilustrativos · Sem cobrança real</footer>
-</html>
+<link rel="stylesheet" href="{{url_for('static',filename='dist/app.css')}}">
+</head>
+<body class="bg-base-100 font-sans text-base-content">
+{% set links=[('/#palcos','Line-up'),('/ingressos','Ingressos'),('/#sobre','Quem somos'),('/conta','Meu perfil' if u else 'Entrar')] %}
+<header class="border-b border-base-300">
+<nav class="navbar mx-auto max-w-7xl gap-4 px-5 py-4" aria-label="Principal">
+<a href="/" class="mr-auto"><img src="/assets/icons/logo-header.svg" width="142" height="51" alt="Caju Festival" class="w-24 md:w-36"></a>
+<div class="hidden items-center gap-10 pr-6 font-bold md:flex">
+{% for href,text in links %}<a class="nav-link" href="{{href}}" {% if href==request.path %}aria-current="page"{% endif %}>{{text}}</a>{% endfor %}
+</div>
+<a class="btn btn-neutral" href="/carrinho">Carrinho · {{cesta.values()|sum(attribute=0)}}</a>
+<details class="dropdown dropdown-end md:hidden"><summary class="btn btn-primary">Menu</summary>
+<ul class="menu dropdown-content z-20 mt-2 w-52 rounded-box bg-base-200 p-3 shadow-xl">{% for href,text in links %}<li><a href="{{href}}">{{text}}</a></li>{% endfor %}</ul>
+</details>
+</nav></header>
+<main class="min-h-[75vh] {{'mx-auto max-w-6xl px-5 py-12' if tela!='inicio'}}">
+{% for msg in get_flashed_messages() %}<p role="status" class="alert mb-6 border-primary">{{msg}}</p>{% endfor %}
+{% if tela=='inicio' %}{% include 'inicio.html' %}{% else %}{% include 'compra.html' %}{% endif %}
+</main>
+<footer class="footer mx-auto flex max-w-7xl flex-wrap justify-between gap-3 border-t border-base-300 px-5 py-8"><b class="text-primary">CAJUFESTIVAL　 /　 NATAL, RN</b><span>Projeto acadêmico · Dados ilustrativos · Sem cobrança real</span></footer>
+</body></html>
