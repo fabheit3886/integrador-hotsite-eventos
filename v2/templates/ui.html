@@ -10,3 +10,17 @@
 </figure>
 {% endmacro %}
 {% macro heading(s) %}<h1 class="mb-6 mt-3 font-display text-5xl font-bold uppercase wrap-anywhere md:text-7xl">{{s}}</h1>{% endmacro %}
+
+{% macro bilhete(palco,setor,duracao,detalhe,valor,codigo='') %}
+<article class="bilhete card gap-4 bg-[#fff2d0] p-6 text-base-100 md:p-8">
+<div class="flex justify-between text-sm font-bold uppercase text-secondary">CajuFestival　/　{{palco}}<span>{{codigo}}</span></div>
+<h3 class="font-display text-4xl leading-none font-bold uppercase md:text-[clamp(2rem,3vw,3.5rem)]">{{setor}}</h3>
+<p>{{'12, 13 e 14 de setembro' if duracao=='Passe 3 dias' else duracao}}　•　Natal, RN</p>
+<div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-black/25 pt-5 font-semibold"><span>{{detalhe}}</span><b class="text-2xl">{{valor}}</b></div>
+</article>
+{% endmacro %}
+{% macro resumo(sub,taxa) %}
+<div class="flex justify-between"><span>Subtotal</span>{{sub|brl}}</div>
+<div class="flex justify-between"><span>Taxa de conveniência</span>{{taxa|brl}}</div>
+<div class="flex items-center justify-between border-t border-base-300 pt-5 text-xl font-bold">Total <span class="text-3xl text-primary">{{(sub+taxa)|brl}}</span></div>
+{% endmacro %}

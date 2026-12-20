@@ -1,0 +1,55 @@
+{% set mapa=tela=='mapa' %}
+{% macro lista() %}
+<div class="grid gap-4">
+{% for s in setores %}
+<a data-area="{{s.codigo}}" href="/ingressos?palco={{palco}}&setor={{s.codigo}}" class="group flex min-h-24 items-center gap-3 p-3 md:gap-5 md:p-5 {{'border-b border-base-300' if mapa else 'rounded-box bg-base-200'}} {{'ring-2 ring-primary' if not mapa and s==atual else ''}} hover:bg-base-300" {% if not mapa and s==atual %}aria-current="true"{% endif %}>
+  <svg width="46" height="46" class="shrink-0" aria-hidden="true"><rect width="46" height="46" rx="9" fill="{{s.cor}}"/><text x="23" y="29" text-anchor="middle" font-weight="700">{{s.codigo}}</text></svg>
+  <span class="flex-1"><b class="text-lg md:text-xl">{{s.nome}}</b><span class="block text-sm text-white/75">{{s.texto}}</span></span>
+  <b class="text-sm md:text-lg">{{s.inicial.preco|brl if s.inicial else 'Esgotado'}}</b>
+  {% if mapa %}<span class="text-2xl text-primary">›</span>{% else %}<span class="radio radio-primary max-sm:hidden {{'bg-primary' if s==atual}}"></span>{% endif %}
+</a>
+{% endfor %}
+</div>
+{% endmacro %}
+<section class="purchase mb-8">
+<div>{{heading('Mapa do festival' if mapa else 'Ingressos')}}<p class="text-white/75">{{'Arena das Dunas　 /　 Natal, RN' if mapa else 'Escolha o setor e confira o valor com a taxa de conveniência.'}}</p></div>
+<nav class="flex gap-1 rounded-box bg-base-200 p-1.5" aria-label="Palcos">
+{% for slug in ['dunas','oasis'] %}
+<a class="btn h-16 flex-1 flex-col justify-around gap-0 lg:flex-row {{'btn-primary' if slug==palco else 'btn-ghost'}}" href="/{{tela}}?palco={{slug}}" {% if slug==palco %}aria-current="page"{% endif %}><b class="font-display text-2xl">{{'DUNAS' if loop.first else 'OÁSIS'}}</b><small>{{'PRINCIPAL' if loop.first else 'SECUNDÁRIO'}}</small></a>
+{% endfor %}
+</nav>
+</section>
+{% if not atual %}<p>Nenhum setor disponível para este palco.</p>
+{% elif mapa %}{% include 'mapa.html' %}
+{% else %}
+<div class="purchase">
+<section>
+{% if not etapa or not oferta %}{{lista()}}
+{% else %}
+<a class="link text-primary" href="/ingressos?palco={{palco}}&setor={{atual.codigo}}">← Trocar setor</a>
+<h2 class="mt-6 mb-4 text-2xl font-bold">01　Duração</h2>
+<div class="flex flex-wrap gap-2">
+{% for duracao in atual.duracoes %}
+<a href="{{url_for('pagina',tela='ingressos',palco=palco,setor=atual.codigo,etapa='opcoes',duracao=duracao,categoria=oferta.categoria)}}" class="btn {{'btn-primary' if duracao==oferta.rotulo else 'btn-neutral'}}">{{duracao}}</a>
+{% endfor %}
+</div>
+<h2 class="mt-8 mb-3 text-2xl font-bold">02　Categoria</h2>
+{% for a in grupo %}
+<a href="{{url_for('pagina',tela='ingressos',palco=palco,setor=atual.codigo,etapa='opcoes',duracao=a.rotulo,categoria=a.categoria)}}" class="flex items-center justify-between gap-4 border-b border-base-300 py-5 hover:text-primary {{'text-primary' if a==oferta}}" {% if a==oferta %}aria-current="true"{% endif %}>
+<span><b>{{a.categoria}}　/　{{a.preco|brl}}</b><span class="block text-sm text-white/75">{{a.condicao or 'Sem condição adicional.'}}</span></span><span>{{'✓' if a==oferta else '→'}}</span></a>
+{% endfor %}
+{% endif %}
+</section>
+<aside class="grid gap-5" id="bilhete">
+{% if oferta %}
+{{bilhete(nome_palco,atual.nome,oferta.rotulo,oferta.categoria ~ ' • Lote ' ~ oferta.numero,oferta.preco|brl,atual.codigo)}}
+<div class="flex justify-between text-white/75">Taxa de conveniência <b>{{taxa|brl}}</b></div>
+<div class="flex items-center justify-between text-2xl font-bold">Total <strong class="text-3xl text-primary">{{(oferta.preco+taxa)|brl}}</strong></div>
+<div class="flex flex-wrap gap-3"><a class="btn btn-neutral btn-lg" href="/mapa?palco={{palco}}&setor={{atual.codigo}}">Ver mapa</a>
+{% if not etapa %}<a class="btn btn-primary btn-lg flex-1" href="/ingressos?palco={{palco}}&setor={{atual.codigo}}&etapa=opcoes">Escolher duração</a>
+{% else %}<form class="flex-1" method="post" action="/acao/adicionar">{{token()}}
+<input type="hidden" name="quantidade" value="1"><button class="btn btn-primary btn-lg h-auto min-h-12 w-full" name="oferta" value="{{oferta.id}}">Adicionar ao carrinho</button></form>{% endif %}</div>
+{% else %}<p>Setor esgotado. Escolha outra opção.</p>{% endif %}
+</aside>
+</div>
+{% endif %}

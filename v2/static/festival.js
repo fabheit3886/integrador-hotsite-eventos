@@ -18,7 +18,8 @@ tabs.forEach((tab,i) => tab.addEventListener('click', () => {
     button.classList.toggle('btn-primary', i === j)
     button.classList.toggle('btn-neutral', i !== j)
   })
-  document.querySelector('#buy').href = '/ingressos#'+stages[i]
+  document.querySelector('#buy').href = '/ingressos?palco='+stages[i]
+  document.querySelector('#map-link').href = '/mapa?palco='+stages[i]
   document.querySelector('#stage-actions').classList.toggle('md:justify-start',i===0)
 }))
 const slides = document.querySelectorAll('[data-slide]')

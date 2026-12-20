@@ -1,14 +1,14 @@
 <section class="concert flex min-h-[65svh] items-center px-5 pt-14 pb-24 md:min-h-[72svh] md:px-[13vw]">
 <div>
-<p class="text-sm font-bold tracking-wider text-accent">12 — 14 SET 2027　 /　 NATAL, RN</p>
-<h1 class="my-6 font-display text-[clamp(2.4rem,10.8vw,6.8rem)] leading-[1.04] font-bold uppercase">CajuFestival<br><span class="bg-primary px-2 text-primary-content">em Natal</span></h1>
+<p class="text-xs font-bold tracking-wider text-accent">MÚSICA　•　CULTURA　•　IDENTIDADE NORDESTINA</p>
+<h1 class="my-6 font-display text-[clamp(2.4rem,10.8vw,6.8rem)] leading-[1.04] font-bold uppercase">CajuFestival<br><span class="bg-primary pl-1 pr-[.8em] text-white">em Natal</span></h1>
 <p class="max-w-md text-lg">Um encontro de música, cultura e gente que faz de Natal o palco do Nordeste.</p>
-<div class="mt-8 flex flex-wrap gap-3"><a class="btn btn-primary md:btn-lg" href="/ingressos">Ver ingressos</a><a class="btn btn-neutral md:btn-lg" href="#palcos">Programação ↓</a></div>
+<div class="mt-8 flex flex-wrap gap-3"><a class="btn btn-primary md:btn-lg" href="/ingressos">Ver ingressos</a><a class="btn btn-ghost md:btn-lg" href="#palcos">◉　Programação</a></div>
 </div></section>
-<section aria-label="Contagem regressiva" class="count-strip relative mx-auto -mt-12 flex w-[92%] max-w-5xl justify-center gap-3 rounded-box pb-4 shadow-xl md:gap-12 md:pb-8" data-start="{{inicio}}Z">
-{% for unit in ['dias','horas','minutos'] %}<div class="-mt-4 flex w-[24%] max-w-36 flex-col items-center rounded-xl bg-base-300 py-4 text-primary md:py-7"><span class="font-display text-4xl font-bold md:text-6xl" data-time>–</span>{{unit}}</div>{% endfor %}
+<section aria-label="Contagem regressiva" class="count-strip relative mx-auto -mt-12 flex w-[92%] max-w-[73%] max-md:max-w-[92%] justify-center gap-3 rounded-box pb-4 shadow-xl md:gap-12 md:pb-8" data-start="{{inicio}}Z">
+{% for unit in ['dias','horas','minutos'] %}<div class="-mt-4 flex w-[24%] max-w-48 flex-col items-center rounded-xl bg-[#484c54] py-4 text-primary md:py-10"><span class="font-display text-4xl font-bold md:text-6xl" data-time>–</span>{{unit}}</div>{% endfor %}
 </section>
-<section id="palcos" class="mx-auto max-w-7xl scroll-mt-5 px-5 py-16 md:py-24">
+<section id="palcos" class="mx-auto max-w-[92%] scroll-mt-5 px-5 py-16 md:py-24">
 <div class="flex justify-end gap-2 rounded-xl md:mb-6" aria-label="Escolher palco">
 {% for name,desc in [('Dunas','Principal'),('Oásis','Secundário')] %}<button type="button" class="btn h-16 flex-1 flex-col gap-0 md:max-w-60 md:flex-row md:gap-4 {{'btn-primary' if loop.first else 'btn-neutral'}}" aria-pressed="{{'true' if loop.first else 'false'}}" data-stage="{{loop.index0}}"><b class="font-display text-xl uppercase">{{name}}</b><span class="text-xs uppercase">{{desc}}</span></button>{% endfor %}
 </div>
@@ -23,7 +23,7 @@
 </div>
 <div id="oasis" hidden><h2 class="mt-8 font-display text-5xl font-bold uppercase md:text-7xl">Palco Oásis</h2><p class="mt-2 text-primary">Line-up do palco secundário</p>
 <div class="my-10 grid grid-cols-3 gap-5 md:gap-16">{% for a in agenda if a.nome=='Oásis' %}{{artist(a)}}{% endfor %}</div></div>
-<div class="mt-8 flex justify-center gap-3 md:justify-start" id="stage-actions"><a class="btn btn-primary md:btn-lg" id="buy" href="/ingressos#dunas">Ver ingressos</a><a class="btn btn-neutral md:btn-lg" href="https://maps.google.com/?q=Arena+das+Dunas+Natal" target="_blank" rel="noopener">Como chegar ↗</a></div>
+<div class="mt-8 flex justify-center gap-3 md:justify-start" id="stage-actions"><a class="btn btn-primary md:btn-lg" id="buy" href="/ingressos?palco=dunas">Ver ingressos</a><a class="btn btn-neutral md:btn-lg" id="map-link" href="/mapa?palco=dunas">Ver mapa</a></div>
 </section>
 <section id="sobre" class="bg-base-200 px-5 py-12 text-center"><h2 class="font-display text-4xl font-bold uppercase">Sobre o festival</h2><p class="mx-auto mt-4 max-w-lg">Desde 2012, o CajuFestival reúne música e cultura nordestina em Natal. Na Arena das Dunas, a festa se divide entre os palcos Dunas e Oásis.</p></section>
 <script src="/static/festival.js" defer></script>

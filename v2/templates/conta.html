@@ -1,0 +1,78 @@
+{% if not u %}
+{% set cadastro=tela=='cadastro' %}
+<section class="grid min-h-[85svh] place-items-center bg-[url(/static/login.webp)] bg-cover bg-center p-5">
+  <article class="card w-full max-w-md gap-5 bg-base-200 p-8 shadow-xl">
+    <img class="mx-auto w-44" src="/assets/icons/logo-header.svg" alt="Caju">
+    <h1 class="border-t border-white/25 pt-5 text-center font-display text-xl font-bold text-primary uppercase">Acesse sua experiência CajuFestival</h1>
+    <form class="grid gap-5" method="post" action="/acao/{{'cadastrar' if cadastro else 'entrar'}}">
+      {{token()}}
+      {% if cadastro %}{{field('Nome','nome')}}{% endif %}
+      {{field('E-mail','email','email')}}{{field('Senha','senha','password')}}
+      <button class="btn btn-primary mx-auto w-52">{{'Cadastrar' if cadastro else 'Entrar'}}</button>
+    </form>
+    <a class="link mx-auto" href="{{'/conta' if cadastro else '/cadastro'}}">{{'Já tenho conta' if cadastro else 'Criar conta'}}</a>
+  </article>
+</section>
+{% else %}
+{% set aba=request.args.get('aba','pedidos' if pedidos and pedidos[0][1]=='pendente' else 'perfil') %}
+<div class="grid items-start gap-8 lg:grid-cols-[22%_1fr]">
+  <aside class="card min-w-0 gap-5 bg-base-200 p-5 lg:min-h-[70vh]">
+    <b class="grid size-16 place-items-center rounded-full bg-secondary text-2xl">{{u.nome[0]|upper}}</b>
+    <div class="wrap-anywhere"><h2 class="text-2xl font-bold">{{u.nome}}</h2>{{u.email}}</div>
+    <nav class="grid grid-cols-2 gap-2 lg:grid-cols-1">
+    {% for key,label in [('perfil','Visão geral'),('ingressos','Meus ingressos'),('pedidos','Meus pedidos'),('editar','Editar perfil')] %}
+      <a class="btn {{'btn-primary' if aba==key else 'btn-ghost'}}" href="/conta?aba={{key}}">{{label}}</a>
+    {% endfor %}
+    </nav>
+    <form action="/acao/sair" method="post">{{token()}}<button class="btn btn-ghost w-full">Sair da conta</button></form>
+  </aside>
+  <section class="min-w-0">
+    <small class="font-bold text-primary">MINHA CONTA</small>
+    {% if aba=='editar' %}
+      {{heading('Editar perfil')}}
+      <form action="/acao/editar" method="post" class="card gap-6 bg-base-200 p-8">{{token()}}
+        <label>Nome completo<input class="input mt-2 w-full" name="nome" value="{{u.nome}}" required maxlength="140"></label>
+        <label>E-mail<input class="input mt-2 w-full" type="email" name="email" value="{{u.email}}" required maxlength="190"></label>
+        <button class="btn btn-primary">Salvar alterações</button>
+      </form>
+    {% elif aba=='perfil' %}
+      {{heading('Olá, '~u.nome~'!')}}
+      <div class="concert rounded-box p-7 md:p-10">
+        <small class="font-bold text-accent">PRÓXIMO EVENTO</small>
+        <h2 class="my-4 font-display text-4xl font-bold md:text-6xl">CAJUFESTIVAL</h2>
+        <p>12 a 14 de setembro　•　Arena das Dunas</p>
+        <a class="btn btn-primary mt-6" href="/conta?aba=ingressos">Meus ingressos →</a>
+      </div>
+      <div class="mt-5 grid gap-5 md:grid-cols-2">
+        <a href="/conta?aba=pedidos" class="card gap-4 bg-base-200 p-6"><small class="font-bold text-primary">ÚLTIMO PEDIDO</small>
+        <b class="text-2xl">{{pedidos[0][2][0].nome if pedidos else 'Sem pedidos'}}</b>
+        {% if pedidos %}{{pedidos[0][1]|capitalize}} · {{pedidos[0][4]|brl}}{% endif %}<span class="btn btn-neutral">Ver pedidos</span></a>
+        <a href="/carrinho" class="card gap-4 bg-base-200 p-6"><small class="font-bold text-primary">MEU CARRINHO</small>
+        <b class="text-2xl">{{cesta.values()|sum(attribute=0)}} ingresso(s)</b>{{(subtotal+taxa if cesta else 0)|brl}}<span class="btn btn-neutral">Revisar carrinho</span></a>
+      </div>
+    {% else %}
+      {{heading('Meus ingressos' if aba=='ingressos' else 'Meus pedidos')}}
+      {% for p,status,itens,codigos,total,prazo in pedidos if aba!='ingressos' or codigos %}
+        <article class="card mb-6 gap-4 bg-base-200 p-6">
+          <div class="flex flex-wrap justify-between gap-3"><b>{{p.referencia|upper}}　/　{{status|upper}}</b><strong class="text-primary">{{total|brl}}</strong></div>
+          {% for i in itens %}
+            <p>{{i.quantidade}} × {{i.palco}} · {{i.nome}}　/　{{i.rotulo}} · {{i.categoria}}</p>
+            {% for g in codigos if g.item_pedido_id==i.id %}
+              {{bilhete(i.palco,i.nome,i.rotulo,'Ingresso de demonstração',i.categoria)}}
+              <code class="wrap-anywhere">{{g.codigo}}</code>{{i.condicao_aplicada}}
+            {% endfor %}
+          {% endfor %}
+          {% if status=='pendente' %}
+          <h2 class="font-display text-3xl font-bold uppercase">Pagamento simulado</h2>
+          <p>Reserva até {{prazo.strftime('%H:%M:%S')}} em Natal. Nenhuma cobrança real.</p>
+          <form class="flex flex-wrap gap-3" method="post" action="/acao/pagamento">{{token()}}
+            <input type="hidden" name="pedido" value="{{p.id}}">
+            {% for v in ['aprovar','recusar','expirar','cancelar'] %}<button class="btn {{'btn-primary' if loop.first else 'btn-neutral'}}" name="resultado" value="{{v}}">{{v|capitalize}}</button>{% endfor %}
+          </form>
+          {% endif %}
+        </article>
+      {% else %}<a class="btn btn-primary" href="/ingressos">Escolher ingresso</a>{% endfor %}
+    {% endif %}
+  </section>
+</div>
+{% endif %}

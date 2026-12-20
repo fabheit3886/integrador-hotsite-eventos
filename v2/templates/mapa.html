@@ -1,0 +1,51 @@
+{% set dunas=palco=='dunas' %}
+{% set formas = [
+('M300 160H520V330H300Z',410,242),
+('M127 342H693Q668 408 561 408H259Q152 408 127 342Z',410,374),
+('M55 133C55 56 137 10 240 10H580C683 10 765 56 765 133V327C765 410 684 478 580 478H240C136 478 55 410 55 327Z M107 136V319C107 385 172 420 248 420H572C648 420 713 385 713 319V136C713 91 650 63 578 63H242C170 63 107 91 107 136Z',410,37),
+('M120 139Q120 76 250 76H287V330H120Z M533 76H570Q700 76 700 139V330H533Z',200,209)
+] if dunas else [
+('M275 144Q410 194 545 144L603 254Q410 337 217 254Z',410,225),
+('M211 267Q410 354 609 267L652 341Q410 453 168 341Z',410,351),
+('M160 354Q410 473 660 354L693 410Q410 548 127 410Z',410,445),
+('M42 278L197 102L263 138L155 335Z M623 102L778 278L665 335L557 138Z',165,208)
+] %}
+<div class="purchase">
+  <figure class="card bg-base-200 p-3 md:p-8">
+    <svg class="w-full" viewBox="0 0 820 490" aria-label="Mapa de setores do palco {{nome_palco}}">
+      {% for s in setores if s.codigo in ['01','02','03','04'] %}
+        {% set path,x,y=formas[s.codigo|int-1] %}
+        <a href="/ingressos?palco={{palco}}&setor={{s.codigo}}" aria-label="Setor {{s.codigo}} — {{s.nome}}" data-area="{{s.codigo}}">
+          <title>{{s.nome}} • {{s.inicial.preco|brl if s.inicial else 'Esgotado'}}</title>
+          <path d="{{path}}" fill="{{s.cor}}" fill-rule="evenodd"/>
+          {% for cx in ([x,820-x] if s.codigo=='04' else [x]) %}
+          <circle cx="{{cx}}" cy="{{y}}" r="22" fill="#19191b"/>
+          <text x="{{cx}}" y="{{y+7}}" fill="white" text-anchor="middle" font-size="20" font-weight="700">{{s.codigo}}</text>
+          {% endfor %}
+        </a>
+      {% endfor %}
+      <rect x="300" y="{{76 if dunas else 56}}" width="220" height="71" rx="12" fill="#fff2d0"/>
+      <text x="410" y="{{119 if dunas else 99}}" text-anchor="middle" font-size="22" font-weight="700">PALCO {{nome_palco|upper}}</text>
+    </svg>
+    <figcaption class="mt-5 text-center text-sm text-white/75">Esquema ilustrativo dos setores • Sem escala</figcaption>
+  </figure>
+  <section>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h2 class="font-display text-3xl font-bold text-primary uppercase">Palco {{nome_palco}}</h2>
+      <button class="btn btn-neutral" id="planta">Ver {{'planta' if dunas else 'acesso'}} original</button>
+    </div>
+    {{lista()}}
+    <a class="btn btn-primary btn-lg mt-6 w-full" href="/ingressos?palco={{palco}}&setor={{atual.codigo}}">Escolher ingresso</a>
+  </section>
+</div>
+<dialog id="referencia" class="modal" aria-labelledby="local">
+  <div class="modal-box max-w-3xl">
+    <form method="dialog" class="flex items-center justify-between">
+      <h2 id="local" class="font-display text-2xl font-bold">Arena das Dunas • {{nome_palco}}</h2>
+      <button class="btn btn-neutral">Fechar</button>
+    </form>
+    <img src="/static/{{palco}}.webp" alt="Referência original do palco {{nome_palco}}" class="mx-auto my-5 max-h-[60vh]">
+    <a class="btn btn-primary" href="https://maps.google.com/?q=Arena+das+Dunas+Natal" target="_blank" rel="noopener">Como chegar ↗</a>
+  </div>
+</dialog>
+<script src="/static/mapa.js" defer></script>

@@ -68,3 +68,32 @@ class Fluxo(unittest.TestCase):
 
     def test_csrf(self):
         self.assertEqual(self.client.post('/acao/sair').status_code,400)
+
+    def test_mapa_e_setores(self):
+        for palco, nomes in [
+            ('dunas', ['Pista Premium','Cadeira inferior','Cadeira superior','Setores laterais']),
+            ('oasis', ['Pista Oásis','Área conforto','Mezanino','Setores laterais'])
+        ]:
+            html = self.client.get('/mapa?palco='+palco).get_data(as_text=True)
+            for numero, nome in enumerate(nomes,1):
+                link = f'/ingressos?palco={palco}&setor={numero:02}'
+                self.assertIn(link,html)
+                bilhete = self.client.get(link).get_data(as_text=True).split('id="bilhete">')[1]
+                self.assertIn(nome,bilhete)
+                self.assertIn('DUNAS' if palco=='dunas' else 'OÁSIS',bilhete.upper())
+
+    def test_diaria_meia_e_quantidade(self):
+        import re
+        url = '/ingressos?palco=oasis&setor=04&etapa=opcoes&duracao=13+SET&categoria=Meia'
+        html = self.client.get(url).get_data(as_text=True)
+        oid = re.search(r'name="oferta" value="(\d+)"',html).group(1)
+        self.assertIn('R$ 48,00',self.post('adicionar',oferta=oid,quantidade=1))
+        self.assertIn('R$ 78,00',self.post('quantidade',oferta=oid,quantidade=2))
+        self.assertIn('carrinho está vazio',self.post('remover',oferta=oid))
+
+    def test_setor_esgotado(self):
+        with engine.begin() as c:
+            c.execute(db.capacidade.update().where(db.capacidade.c.setor_id==1).values(limite=0))
+        html = self.client.get('/ingressos?palco=dunas&setor=01&etapa=opcoes').get_data(as_text=True)
+        self.assertIn('Setor esgotado',html)
+        self.assertNotIn('/acao/adicionar',html)

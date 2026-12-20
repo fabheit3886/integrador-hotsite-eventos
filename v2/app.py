@@ -1,4 +1,5 @@
 import os
+from interface import selecao, validar_cesta
 import secrets
 from pathlib import Path
 from datetime import timedelta
@@ -47,7 +48,7 @@ def usuario(c):
 @app.get('/')
 @app.get('/<tela>')
 def pagina(tela='inicio'):
-    if tela not in ('inicio','ingressos','conta','carrinho'):
+    if tela not in ('inicio','ingressos','conta','carrinho','mapa','cadastro'):
         abort(404)
     session.setdefault('csrf',secrets.token_hex(16))
     session.setdefault('chave',secrets.token_hex(16))
@@ -72,15 +73,16 @@ def pagina(tela='inicio'):
                 pedidos.append((p,estado,itens,codigos,total,p.expira_em-timedelta(hours=3)))
         cesta=session.get('cesta',{})
         subtotal=sum((q*Decimal(v) for q,v in cesta.values()),Decimal(0))
+        dados = selecao(c, op, request.args) if tela in ('mapa','ingressos') else {}
         return render_template('index.html',tela=tela,u=u,op=op,taxa=taxa,cesta=cesta,
-            subtotal=subtotal,agenda=agenda,inicio=inicio.isoformat(),pedidos=pedidos)
+            subtotal=subtotal,agenda=agenda,inicio=inicio.isoformat(),pedidos=pedidos, cesta_valida=validar_cesta(op,cesta), **dados)
 
 @app.post('/acao/<acao>')
 def mudar(acao):
     f=request.form
     if not session.get('csrf') or not secrets.compare_digest(session['csrf'],f.get('csrf','')):
         abort(400)
-    alvo='/carrinho' if acao in ('adicionar','remover','reservar') else '/conta'
+    alvo='/carrinho' if acao in ('adicionar','remover','reservar','quantidade') else '/conta'
     try:
         with engine.begin() as c:
             if acao in ('entrar','cadastrar'):
@@ -106,7 +108,7 @@ def mudar(acao):
             elif acao=='sair':
                 session.clear()
                 alvo='/'
-            elif acao in ('adicionar','remover'):
+            elif acao in ('adicionar','remover','quantidade'):
                 cesta=session.get('cesta',{})
                 oid=str(int(f['oferta']))
                 if acao=='remover':
@@ -115,14 +117,23 @@ def mudar(acao):
                     a=catalogo(c,agora())[0].get(int(oid))
                     q=int(f['quantidade'])
                     anterior=cesta.get(oid,[0,None])
-                    if not a or q<1 or q+anterior[0]>a['saldo'] or len(cesta)>=32:
+                    if acao=='quantidade' and oid not in cesta:
+                        raise ValueError('Item indisponível.')
+                    unidades = q if acao=='quantidade' else q+anterior[0]
+                    if not a or q<1 or unidades>a['saldo'] or (oid not in cesta and len(cesta)>=32):
                         raise ValueError('Verifique a disponibilidade e a quantidade.')
                     if anterior[0] and Decimal(anterior[1])!=a['preco']:
                         raise ValueError('Preço alterado. Remova o item anterior.')
-                    cesta[oid]=[q+anterior[0],str(a['preco'])]
+                    cesta[oid]=[unidades,str(a['preco'])]
                 session.update(cesta=cesta,chave=secrets.token_hex(16))
             elif not usuario(c):
                 return redirect('/conta')
+            elif acao=='editar':
+                nome, email = f['nome'].strip(), f['email'].strip().lower()
+                if not 1<=len(nome)<=140 or '@' not in email or len(email)>190:
+                    raise ValueError('Confira nome e e-mail.')
+                c.execute(db.usuario.update().where(db.usuario.c.id==session['uid']).values(nome=nome,email=email))
+                flash('Perfil atualizado.')
             elif acao=='reservar':
                 if f['chave']!=session.get('chave'):
                     raise ValueError('Revise o carrinho atualizado.')
@@ -137,7 +148,7 @@ def mudar(acao):
             session.pop('cesta',None)
             session.pop('chave',None)
     except ValueError as erro:
-        flash(str(erro))
+        flash('Confira os campos numéricos.' if 'invalid literal' in str(erro) else str(erro))
     except IntegrityError:
         flash('Não foi possível concluir. Confira se o e-mail já está cadastrado.')
-    return redirect(alvo)
+    return redirect('/conta?aba=pedidos' if acao=='pagamento' and session.get('uid') else alvo)
