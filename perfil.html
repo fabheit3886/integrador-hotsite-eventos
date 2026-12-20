@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="caju">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perfil | CajuFestival</title>
+  <link rel="stylesheet" href="assets/caju/app.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
+  <script defer src="assets/js/sessao.js"></script>
+  <script defer src="assets/js/dados-caju.js"></script>
+  <script defer src="assets/js/caju.js"></script>
+</head>
+<body class="bg-base-100 font-sans text-base-content">
+<div id="app" v-cloak>
+  <caju-nav :total="quantidade"></caju-nav>
+  <p v-if="!conectado" class="bg-base-200 py-1 text-center text-xs text-accent">Demonstração local • Dados apenas neste navegador</p>
+  <p v-if="erro" class="alert alert-error" role="alert">{{erro}}</p>
+  <main class="min-h-[75vh] mx-auto w-[90%] max-w-[1760px] py-10">
+<section v-if="conectado && !usuario" class="mx-auto max-w-md">
+<form class="card gap-5 bg-base-200 p-8" @submit.prevent="autenticar"><h1 class="font-display text-4xl font-bold">{{cadastro?'Criar conta':'Entrar'}}</h1>
+<input v-if="cadastro" class="input w-full" v-model.trim="nome" placeholder="Nome" required>
+<input class="input w-full" type="email" v-model.trim="email" placeholder="E-mail" required>
+<input class="input w-full" type="password" v-model="senha" placeholder="Senha" minlength="8" required>
+<button class="btn btn-primary">Continuar</button><button type="button" class="btn" @click="cadastro=!cadastro">{{cadastro?'Entrar':'Criar conta'}}</button></form></section>
+<section v-else class="purchase"><div><h1 class="font-display text-5xl font-bold">Olá, {{usuario?.user_metadata?.nome || 'visitante'}}!</h1>
+<div class="concert my-6 rounded-box p-10"><b>PRÓXIMO EVENTO</b><h2 class="my-6 font-display text-4xl font-bold">CAJUFESTIVAL</h2>12 a 14 de setembro • Natal</div>
+<a href="carrinho.html" class="btn btn-primary">Revisar carrinho</a><button v-if="usuario" @click="sair" class="btn ml-2">Sair</button></div>
+<div><h2 class="mb-4 text-2xl font-bold">Meus pedidos</h2>
+<article class="card mb-5 gap-4 bg-base-200 p-6" v-for="p in pedidos" :key="p.id">
+<b class="text-primary">{{estado(p)}} • {{dinheiro(p.total)}}</b>
+<p v-for="i in p.itens">{{i.q}} × {{i.palco}} • {{i.nome}} • {{i.data}} • {{i.tipo}}</p>
+<div v-if="estado(p)==='Pendente'" class="flex flex-wrap gap-2"><button class="btn btn-primary" @click="resolver(p,'Pago')">Aprovar</button><button class="btn" @click="resolver(p,'Recusado')">Recusar</button><button class="btn" @click="resolver(p,'Cancelado')">Cancelar</button></div>
+<div v-if="estado(p)==='Pago'" class="card bg-accent p-5 text-accent-content">Ingressos de demonstração
+<code v-for="codigo in p.codigos" class="break-all">{{codigo}}</code></div></article>
+<p v-if="!pedidos.length">Nenhum pedido ainda.</p></div></section><p role="status" class="mt-5 text-primary">{{aviso}}</p>
+  </main>
+  <footer class="mx-auto flex w-[90%] flex-wrap justify-between gap-4 border-t border-base-300 py-8 text-sm"><b class="text-primary">CAJUFESTIVAL　 /　 NATAL, RN</b>Projeto acadêmico · Sem cobrança real</footer>
+</div>
+</body>
+</html>

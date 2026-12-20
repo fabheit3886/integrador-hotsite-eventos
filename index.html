@@ -1,267 +1,53 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-
+<!doctype html>
+<html lang="pt-BR" data-theme="caju">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CajuFestival - Página inicial</title>
-
-  <link rel="stylesheet" href="/styles/global.css">
-  <link rel="stylesheet" href="styles/base.css">
-  <link rel="stylesheet" href="styles/index.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Início | CajuFestival</title>
+  <link rel="stylesheet" href="assets/caju/app.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
+  <script defer src="assets/js/sessao.js"></script>
+  <script defer src="assets/js/dados-caju.js"></script>
+  <script defer src="assets/js/caju.js"></script>
 </head>
+<body class="bg-base-100 font-sans text-base-content">
+<div id="app" v-cloak>
+  <caju-nav :total="quantidade"></caju-nav>
+  <p v-if="!conectado" class="bg-base-200 py-1 text-center text-xs text-accent">Demonstração local • Dados apenas neste navegador</p>
+  <p v-if="erro" class="alert alert-error" role="alert">{{erro}}</p>
+  <main class="min-h-[75vh] ">
+<section class="concert flex min-h-[65svh] items-center px-5 pt-14 pb-24 md:min-h-[72svh] md:px-[13vw]">
+<div>
+<p class="text-xs font-bold tracking-wider text-accent">MÚSICA　•　CULTURA　•　IDENTIDADE NORDESTINA</p>
+<h1 class="my-6 font-display text-[clamp(2.4rem,10.8vw,6.8rem)] leading-[1.04] font-bold uppercase">CajuFestival<br><span class="bg-primary pl-1 pr-[.8em] text-white">em Natal</span></h1>
+<p class="max-w-md text-lg">Um encontro de música, cultura e gente que faz de Natal o palco do Nordeste.</p>
+<div class="mt-8 flex flex-wrap gap-3"><a class="btn btn-primary md:btn-lg" href="ingressos.html">Ver ingressos</a><a class="btn btn-ghost md:btn-lg" href="#palcos">◉　Programação</a></div>
+</div></section>
+<section aria-label="Contagem regressiva" class="count-strip relative mx-auto -mt-12 flex w-[92%] max-w-[73%] max-md:max-w-[92%] justify-center gap-3 rounded-box pb-4 shadow-xl md:gap-12 md:pb-8" data-start="2027-09-12T18:00:00Z">
+<template v-for="(valor,unit) in tempo"><div class="-mt-4 flex w-[24%] max-w-48 flex-col items-center rounded-xl bg-[#484c54] py-4 text-primary md:py-10"><span class="font-display text-4xl font-bold md:text-6xl" data-time>{{valor}}</span>{{unit}}</div></template>
+</section>
+<section id="palcos" class="mx-auto max-w-[92%] scroll-mt-5 px-5 py-16 md:py-24">
+<div class="flex justify-end gap-2 rounded-xl md:mb-6" aria-label="Escolher palco">
+<button v-for="(p,key) in palcos" class="btn h-16 flex-1 flex-col gap-0 md:max-w-60 md:flex-row md:gap-4" :class="key===palco?'btn-primary':'btn-neutral'" :aria-pressed="key===palco" @click="palco=key"><b class="font-display text-xl uppercase">{{p.nome}}</b>{{p.tipo}}</button>
+</div>
+<div id="dunas" v-show="palco==='dunas'" class="mt-8 grid items-center gap-8 md:grid-cols-2">
+<div><small class="font-bold tracking-widest text-primary">LINE-UP　 /　 PALCO PRINCIPAL</small>
+<h2 class="my-5 font-display text-6xl leading-[1.05] font-bold uppercase md:text-8xl">Palco<br><span class="bg-secondary px-2">Dunas</span></h2>
+<p class="text-xl font-bold text-accent">12, 13 e 14 de setembro</p><p class="mt-2">Arena das Dunas · Natal, RN</p></div>
+<div class="md:row-span-2" aria-live="polite">
+<retrato :artista="palcos.dunas.artistas[slide]" principal></retrato>
+</div>
+<div class="flex items-center justify-center gap-6 md:justify-start"><button class="btn btn-neutral text-2xl" aria-label="Artista anterior" @click="slide=(slide+2)%3">←</button><output id="slide-index">0{{slide+1}} / 03</output><button class="btn btn-neutral text-2xl" aria-label="Próximo artista" @click="slide=(slide+1)%3">→</button></div>
+</div>
+<div id="oasis" v-show="palco==='oasis'"><h2 class="mt-8 font-display text-5xl font-bold uppercase md:text-7xl">Palco Oásis</h2><p class="mt-2 text-primary">Line-up do palco secundário</p>
+<div class="my-10 grid grid-cols-3 gap-5 md:gap-16"><retrato v-for="a in palcos.oasis.artistas" :artista="a"></retrato></div></div>
+<div class="mt-8 flex justify-center gap-3" id="stage-actions" :class="{'md:justify-start':palco==='dunas'}" ><a class="btn btn-primary md:btn-lg" id="buy" :href="'ingressos.html?palco='+palco">Ver ingressos</a><a class="btn btn-neutral md:btn-lg" id="map-link" :href="'mapa.html?palco='+palco">Ver mapa</a></div>
+</section>
+<section id="sobre" class="bg-base-200 px-5 py-12 text-center"><h2 class="font-display text-4xl font-bold uppercase">Sobre o festival</h2><p class="mx-auto mt-4 max-w-lg">Desde 2012, o CajuFestival reúne música e cultura nordestina em Natal. Na Arena das Dunas, a festa se divide entre os palcos Dunas e Oásis.</p></section>
 
-<body>
-
-  <div id="header"></div>
-
-  <main>
-    <!-- HERO -->
-    <section class="hero">
-
-      <div class="bg-vermelho"></div>
-      <img src="assets/images/bg-hero-show.jpg" alt="" class="hero-bg">
-      <div class="hero-overlay"></div>
-
-      <div class="hero-container">
-        <h1 class="hero-title">
-          CAJUFESTIVAL <br>
-          <span class="highlight">EM NATAL</span>
-        </h1>
-
-        <div class="hero-actions">
-          <a href="/ingressos.html" class="btn btn-primary">VER INGRESSOS</a>
-
-          <a href="#programacao" class="btn btn-secondary">
-            <img src="assets/images/programacao.svg" alt="" class="icon">
-            Programação
-          </a>
-        </div>
-      </div>
-
-      <div class="hero-timer">
-        <div class="timer-cards">
-          <div class="timer-card">
-            <strong>14</strong>
-            <span>dias</span>
-          </div>
-          <div class="timer-card">
-            <strong>23</strong>
-            <span>horas</span>
-          </div>
-          <div class="timer-card">
-            <strong>48</strong>
-            <span>minutos</span>
-          </div>
-        </div>
-      </div>
-
-    </section>
   </main>
-
-  <!-- LINEUP -->
-  <section class="lineup-scale" id="lineup-section">
-    <div class="lineup-container">
-      <div class="slider">
-        <div class="slides">
-
-          <section class="slide">
-            <div class="lineup-info">
-              <h1 class="titulo">
-                HEADLINERS DO <span>PALCO DUNAS</span>
-              </h1>
-
-              <div class="card-wrapper">
-                <div class="card-data">
-                  <div class="data">
-                    <span class="mes">FEVEREIRO</span>
-                    <span class="dia">23</span>
-                    <span class="hora">14:00 - 16:00</span>
-                  </div>
-
-                  <div class="divider-card"></div>
-
-                  <div class="local">
-                    <h2>ARENA DAS <strong>DUNAS</strong></h2>
-                  </div>
-                </div>
-
-                <div class="acoes">
-                  <a href="https://maps.google.com/?q=Arena+das+Dunas" target="_blank" rel="noopener" class="btn-mapa">
-                    VER MAPA
-                  </a>
-
-                  <div class="paginacao">
-                    <span class="dot active" data-index="0"></span>
-                    <span class="dot" data-index="1"></span>
-                    <span class="dot" data-index="2"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card-artista">
-              <img src="/assets/artistas/alee.png" alt="Alee" class="artista-img">
-              <div class="badge-headliner">
-                <span>Headliner</span>
-                <strong>ALEE</strong>
-              </div>
-            </div>
-          </section>
-
-          <section class="slide">
-            <div class="lineup-info">
-              <h1 class="titulo">
-                HEADLINERS DO <span>PALCO DUNAS</span>
-              </h1>
-
-              <div class="card-wrapper">
-                <div class="card-data">
-                  <div class="data">
-                    <span class="mes">FEVEREIRO</span>
-                    <span class="dia">23</span>
-                    <span class="hora">14:00 - 16:00</span>
-                  </div>
-
-                  <div class="divider-card"></div>
-
-                  <div class="local">
-                    <h2>ARENA DAS <strong>DUNAS</strong></h2>
-                  </div>
-                </div>
-
-                <div class="acoes">
-                  <a href="https://maps.google.com/?q=Arena+das+Dunas" target="_blank" rel="noopener" class="btn-mapa">
-                    VER MAPA
-                  </a>
-
-                  <div class="paginacao">
-                    <span class="dot" data-index="0"></span>
-                    <span class="dot active" data-index="1"></span>
-                    <span class="dot" data-index="2"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card-artista">
-              <img src="/assets/artistas/l7nnon.png" alt="L7nnon" class="artista-img">
-              <div class="badge-headliner">
-                <span>Headliner</span>
-                <strong>L7NNON</strong>
-              </div>
-            </div>
-          </section>
-
-          <section class="slide">
-            <div class="lineup-info">
-              <h1 class="titulo">
-                HEADLINERS DO <span>PALCO DUNAS</span>
-              </h1>
-
-              <div class="card-wrapper">
-                <div class="card-data">
-                  <div class="data">
-                    <span class="mes">FEVEREIRO</span>
-                    <span class="dia">23</span>
-                    <span class="hora">14:00 - 16:00</span>
-                  </div>
-
-                  <div class="divider-card"></div>
-
-                  <div class="local">
-                    <h2>ARENA DAS <strong>DUNAS</strong></h2>
-                  </div>
-                </div>
-
-                <div class="acoes">
-                  <a href="https://maps.google.com/?q=Arena+das+Dunas" target="_blank" rel="noopener" class="btn-mapa">
-                    VER MAPA
-                  </a>
-
-                  <div class="paginacao">
-                    <span class="dot" data-index="0"></span>
-                    <span class="dot" data-index="1"></span>
-                    <span class="dot active" data-index="2"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card-artista">
-              <img src="/assets/artistas/alceu.png" alt="Alceu" class="artista-img">
-              <div class="badge-headliner">
-                <span>Headliner</span>
-                <strong>ALCEU</strong>
-              </div>
-            </div>
-          </section>
-
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="scroll-down">
-    <a href="#oasis-lineup">
-      <img src="assets/icons/icon-scroll.svg" alt="">
-    </a>
-  </div>
-
-  <section class="oasis-lineup" id="oasis-lineup">
-    <h1 class="oasis-titulo">
-      HEADLINERS DO <span>PALCO OÁSIS</span>
-    </h1>
-
-    <div class="oasis-grid">
-
-      <div class="oasis-card">
-        <img
-          src="/assets/artistas/2zdinizz.png"
-          class="oasis-artista"
-          alt="2zdinizz"
-        />
-
-        <div class="oasis-badge">
-          <span>Headliner</span>
-          <strong>2ZDINIZZ</strong>
-        </div>
-      </div>
-
-      <div class="oasis-card">
-        <img
-          src="/assets/artistas/pumapjl.png"
-          class="oasis-artista"
-          alt="Pumapjl"
-        />
-
-        <div class="oasis-badge">
-          <span>Headliner</span>
-          <strong>PUMAPJL</strong>
-        </div>
-      </div>
-
-      <div class="oasis-card">
-        <img
-          src="/assets/artistas/bigrush.png"
-          class="oasis-artista"
-          alt="Big Rush"
-        />
-
-        <div class="oasis-badge">
-          <span>Headliner</span>
-          <strong>BIG RUSH</strong>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <div id="footer"></div>
-
-  <script src="/scripts/components.js"></script>
-  <script src="/line-up/slider-lineup.js"></script>
-
+  <footer class="mx-auto flex w-[90%] flex-wrap justify-between gap-4 border-t border-base-300 py-8 text-sm"><b class="text-primary">CAJUFESTIVAL　 /　 NATAL, RN</b>Projeto acadêmico · Sem cobrança real</footer>
+</div>
 </body>
-
 </html>

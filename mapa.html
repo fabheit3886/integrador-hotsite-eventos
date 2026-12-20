@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="caju">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa | CajuFestival</title>
+  <link rel="stylesheet" href="assets/caju/app.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
+  <script defer src="assets/js/sessao.js"></script>
+  <script defer src="assets/js/dados-caju.js"></script>
+  <script defer src="assets/js/caju.js"></script>
+</head>
+<body class="bg-base-100 font-sans text-base-content">
+<div id="app" v-cloak>
+  <caju-nav :total="quantidade"></caju-nav>
+  <p v-if="!conectado" class="bg-base-200 py-1 text-center text-xs text-accent">Demonstração local • Dados apenas neste navegador</p>
+  <p v-if="erro" class="alert alert-error" role="alert">{{erro}}</p>
+  <main class="min-h-[75vh] mx-auto w-[90%] max-w-[1760px] py-10">
+<section class="purchase mb-8"><div><small class="font-bold text-primary">CAJUFESTIVAL　/　NATAL, RN</small>
+<h1 class="my-4 font-display text-5xl font-bold uppercase md:text-6xl">Mapa do festival</h1></div>
+<div class="flex gap-2 rounded-box bg-base-200 p-2"><button v-for="(p,key) in palcos" class="btn h-16 flex-1 flex-col lg:flex-row" :class="palco===key?'btn-primary':'btn-ghost'" @click="trocar(key)"><b class="font-display text-2xl uppercase">{{p.nome}}</b>{{p.tipo}}</button></div></section>
+<div class="purchase"><figure class="card bg-base-200 p-4 md:p-8">
+<svg viewBox="0 0 820 490" aria-label="Setores">
+<a v-for="([path,x,y],i) in areas" :href="'ingressos.html?palco='+palco+'&setor='+i" :aria-label="atual.setores[i][0]" :data-area="i" :class="{destacado:foco===i}" @focus="foco=i" @blur="foco=null" @mouseenter="foco=i" @mouseleave="foco=null">
+<path :d="path" :fill="cores[i]" fill-rule="evenodd"></path>
+<g v-for="cx in i===3?[x,820-x]:[x]"><circle :cx="cx" :cy="y" r="22" fill="#19191b"></circle><text :x="cx" :y="+y+7" fill="white" font-size="20" text-anchor="middle">0{{i+1}}</text></g></a>
+<rect x="300" :y="palco==='dunas'?76:56" width="220" height="71" rx="12" fill="#fff2d0"></rect>
+<text x="410" :y="palco==='dunas'?119:99" text-anchor="middle" font-size="22" font-weight="700">PALCO {{atual.nome.toUpperCase()}}</text></svg>
+<figcaption class="mt-5 text-center">Esquema ilustrativo • Sem escala</figcaption></figure>
+<section><div class="mb-4 flex justify-between"><h2 class="font-display text-3xl font-bold uppercase text-primary">Palco {{atual.nome}}</h2>
+<button class="btn btn-neutral" @click="$refs.planta.showModal()">Ver planta original</button></div><div class="grid gap-4"><a v-for="(s,i) in atual.setores" :href="'ingressos.html?palco='+palco+'&setor='+i" @mouseenter="foco=i" @mouseleave="foco=null" @focus="foco=i" @blur="foco=null" class="flex items-center gap-3 rounded-box bg-base-200 p-4 hover:bg-base-300" :class="{'ring-2 ring-primary':i===(foco??setor)}">
+<svg width="42" height="42" class="shrink-0"><rect width="42" height="42" rx="8" :fill="cores[i]"/><text x="21" y="27" text-anchor="middle" font-weight="700">0{{i+1}}</text></svg>
+<span class="flex-1"><b>{{s[0]}}</b><span class="block text-sm opacity-75">{{s[2]}}</span></span><b>{{dinheiro(s[1])}}</b></a></div>
+<a class="btn btn-primary mt-5 w-full" :href="'ingressos.html?palco='+palco">Escolher ingresso</a></section></div>
+<dialog ref="planta" class="modal"><div class="modal-box"><img :src="'assets/caju/'+palco+'.webp'" alt="Planta original"><button class="btn mt-4" @click="$refs.planta.close()">Fechar</button></div></dialog>
+  </main>
+  <footer class="mx-auto flex w-[90%] flex-wrap justify-between gap-4 border-t border-base-300 py-8 text-sm"><b class="text-primary">CAJUFESTIVAL　 /　 NATAL, RN</b>Projeto acadêmico · Sem cobrança real</footer>
+</div>
+</body>
+</html>

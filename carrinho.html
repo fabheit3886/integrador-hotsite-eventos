@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="caju">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carrinho | CajuFestival</title>
+  <link rel="stylesheet" href="assets/caju/app.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
+  <script defer src="assets/js/sessao.js"></script>
+  <script defer src="assets/js/dados-caju.js"></script>
+  <script defer src="assets/js/caju.js"></script>
+</head>
+<body class="bg-base-100 font-sans text-base-content">
+<div id="app" v-cloak>
+  <caju-nav :total="quantidade"></caju-nav>
+  <p v-if="!conectado" class="bg-base-200 py-1 text-center text-xs text-accent">Demonstração local • Dados apenas neste navegador</p>
+  <p v-if="erro" class="alert alert-error" role="alert">{{erro}}</p>
+  <main class="min-h-[75vh] mx-auto w-[90%] max-w-[1760px] py-10">
+<h1 class="mb-8 font-display text-5xl font-bold uppercase">Meu carrinho</h1>
+<div class="purchase"><section>
+<article v-for="i in cesta" :key="i.id" class="mb-5">
+<div class="bilhete card gap-5 bg-accent p-7 text-accent-content"><b class="text-secondary uppercase">CajuFestival　/　{{i.palco}}</b>
+<h2 class="font-display text-4xl font-bold uppercase">{{i.nome}}</h2><p>{{i.data}} • {{i.tipo}}</p>
+<b class="border-t border-dashed pt-5">{{i.q}} × {{dinheiro(i.valor)}}</b></div>
+<div class="join mt-4"><button class="btn join-item" @click="ajustar(i,i.q-1)" :disabled="i.q===1">−</button><button class="btn join-item" @click="ajustar(i,i.q+1)">+</button><button class="btn join-item" @click="ajustar(i,0)">Remover</button></div></article>
+<p v-if="!quantidade">Seu carrinho está vazio.</p><a class="btn btn-neutral mt-4" href="ingressos.html">Escolher ingressos</a></section>
+<aside v-if="quantidade" class="card gap-6 bg-base-200 p-7"><h2 class="text-2xl font-bold">Resumo do pedido</h2>
+<p>Subtotal　{{dinheiro(subtotal)}}</p><p>Taxa única　R$ 18,00</p><strong class="text-2xl text-primary">Total　{{dinheiro(subtotal+18)}}</strong>
+<button class="btn btn-primary" @click="reservar">Confirmar reserva</button>
+<p role="status">{{aviso}}</p></aside></div>
+  </main>
+  <footer class="mx-auto flex w-[90%] flex-wrap justify-between gap-4 border-t border-base-300 py-8 text-sm"><b class="text-primary">CAJUFESTIVAL　 /　 NATAL, RN</b>Projeto acadêmico · Sem cobrança real</footer>
+</div>
+</body>
+</html>

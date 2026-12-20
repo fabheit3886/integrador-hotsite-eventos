@@ -1,150 +1,41 @@
-<!DOCTYPE html>
-<html lang="pt-br">
+<!doctype html>
+<html lang="pt-BR" data-theme="caju">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CajuFestival - Ingressos</title>
-  <link rel="stylesheet" href="styles/global.css" />
-  <link rel="stylesheet" href="ingressos/ingressos.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingressos | CajuFestival</title>
+  <link rel="stylesheet" href="assets/caju/app.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js"></script>
+  <script defer src="assets/js/sessao.js"></script>
+  <script defer src="assets/js/dados-caju.js"></script>
+  <script defer src="assets/js/caju.js"></script>
 </head>
-
-<body>
-  <div id="header"></div>
-
-  <main class="pagina-ingressos" id="ingressos">
-    <section class="ingressos-header">
-      <span class="badge-palco">PALCO OÁSIS</span>
-      <h1 class="ingressos-titulo">ESCOLHA SUA EXPERIÊNCIA</h1>
-      <p class="ingressos-subtitulo">Garantia de acesso aos melhores shows com opções para todos os estilos.</p>
-    </section>
-
-    <section class="ingressos-grid">
-      
-      <article class="ticket-card ticket-card--pista featured">
-        <span class="tag-destaque">MAIS VENDIDO</span>
-        <header class="card-header">
-          <h2 class="card-nome">PISTA OÁSIS</h2>
-          <p class="card-tagline">Imersão total, perto do som</p>
-          <div class="card-preco-box">
-            <span class="currency">R$</span>
-            <span class="valor">300</span>
-            <span class="cents">,00</span>
-          </div>
-        </header>
-
-        <div class="card-body">
-          <p class="card-descricao">
-            Experiência intensa, com o público colado no palco e energia constante do início ao fim da noite. Ideal pra quem quer viver o show sem barreiras.
-          </p>
-          <hr class="divider" />
-          <span class="beneficios-titulo">O que está incluso:</span>
-          <ul class="beneficios-lista">
-            <li>Acesso à frente do palco</li>
-            <li>Proximidade máxima com artistas</li>
-            <li>Experiência imersiva e contínua</li>
-            <li>Área de bares exclusivos</li>
-          </ul>
-        </div>
-
-        <footer class="card-footer">
-          <a href="compra.html" class="btn-comprar">COMPRAR AGORA</a>
-        </footer>
-      </article>
-
-      <article class="ticket-card ticket-card--conforto">
-        <header class="card-header">
-          <h2 class="card-nome">ÁREA CONFORTO</h2>
-          <p class="card-tagline">Mais espaço, mesma vibração</p>
-          <div class="card-preco-box">
-            <span class="currency">R$</span>
-            <span class="valor">240</span>
-            <span class="cents">,00</span>
-          </div>
-        </header>
-
-        <div class="card-body">
-          <p class="card-descricao">
-            Para quem quer curtir os shows com mais conforto e circulação facilitada, sem abrir mão da atmosfera vibrante do Palco Oásis.
-          </p>
-          <hr class="divider" />
-          <span class="beneficios-titulo">O que está incluso:</span>
-          <ul class="beneficios-lista">
-            <li>Área reservada para circulação</li>
-            <li>Visão confortável do palco</li>
-            <li>Acesso aos shows do Palco Oásis</li>
-            <li>Banheiros exclusivos do setor</li>
-          </ul>
-        </div>
-
-        <footer class="card-footer">
-          <a href="compra.html" class="btn-comprar">COMPRAR AGORA</a>
-        </footer>
-      </article>
-
-      <article class="ticket-card ticket-card--mezanino">
-        <header class="card-header">
-          <h2 class="card-nome">MEZANINO</h2>
-          <p class="card-tagline">Visão privilegiada do festival</p>
-          <div class="card-preco-box">
-            <span class="currency">R$</span>
-            <span class="valor">190</span>
-            <span class="cents">,00</span>
-          </div>
-        </header>
-
-        <div class="card-body">
-          <p class="card-descricao">
-            Uma perspectiva elevada do espetáculo em ambiente mais amplo e tranquilo. Perfeito para observar cada detalhe da produção.
-          </p>
-          <hr class="divider" />
-          <span class="beneficios-titulo">O que está incluso:</span>
-          <ul class="beneficios-lista">
-            <li>Visão panorâmica e elevada</li>
-            <li>Ambiente com descanso</li>
-            <li>Acesso completo à programação</li>
-            <li>Atendimento bar rápido</li>
-          </ul>
-        </div>
-
-        <footer class="card-footer">
-          <a href="compra.html" class="btn-comprar">COMPRAR AGORA</a>
-        </footer>
-      </article>
-
-      <article class="ticket-card ticket-card--laterais">
-        <header class="card-header">
-          <h2 class="card-nome">SETORES LATERAIS</h2>
-          <p class="card-tagline">Acesso democrático e livre</p>
-          <div class="card-preco-box">
-            <span class="currency">R$</span>
-            <span class="valor">120</span>
-            <span class="cents">,00</span>
-          </div>
-        </header>
-
-        <div class="card-body">
-          <p class="card-descricao">
-            Opção acessível localizada nas laterais do palco, garantindo excelente custo-benefício e liberdade para explorar a arena.
-          </p>
-          <hr class="divider" />
-          <span class="beneficios-titulo">O que está incluso:</span>
-          <ul class="beneficios-lista">
-            <li>Acesso ao Palco Oásis</li>
-            <li>Boa visibilidade lateral</li>
-            <li>Livre circulação pela arena</li>
-            <li>Acesso à praça de alimentação</li>
-          </ul>
-        </div>
-
-        <footer class="card-footer">
-          <a href="compra.html" class="btn-comprar">COMPRAR AGORA</a>
-        </footer>
-      </article>
-
-    </section>
+<body class="bg-base-100 font-sans text-base-content">
+<div id="app" v-cloak>
+  <caju-nav :total="quantidade"></caju-nav>
+  <p v-if="!conectado" class="bg-base-200 py-1 text-center text-xs text-accent">Demonstração local • Dados apenas neste navegador</p>
+  <p v-if="erro" class="alert alert-error" role="alert">{{erro}}</p>
+  <main class="min-h-[75vh] mx-auto w-[90%] max-w-[1760px] py-10">
+<section class="purchase mb-8"><div><small class="font-bold text-primary">CAJUFESTIVAL　/　NATAL, RN</small>
+<h1 class="my-4 font-display text-5xl font-bold uppercase md:text-6xl">Ingressos</h1></div>
+<div class="flex gap-2 rounded-box bg-base-200 p-2"><button v-for="(p,key) in palcos" class="btn h-16 flex-1 flex-col lg:flex-row" :class="palco===key?'btn-primary':'btn-ghost'" @click="trocar(key)"><b class="font-display text-2xl uppercase">{{p.nome}}</b>{{p.tipo}}</button></div></section><div class="purchase"><section v-if="!etapa"><div class="grid gap-4"><a v-for="(s,i) in atual.setores" :href="'ingressos.html?palco='+palco+'&setor='+i" @mouseenter="foco=i" @mouseleave="foco=null" @focus="foco=i" @blur="foco=null" class="flex items-center gap-3 rounded-box bg-base-200 p-4 hover:bg-base-300" :class="{'ring-2 ring-primary':i===(foco??setor)}">
+<svg width="42" height="42" class="shrink-0"><rect width="42" height="42" rx="8" :fill="cores[i]"/><text x="21" y="27" text-anchor="middle" font-weight="700">0{{i+1}}</text></svg>
+<span class="flex-1"><b>{{s[0]}}</b><span class="block text-sm opacity-75">{{s[2]}}</span></span><b>{{dinheiro(s[1])}}</b></a></div></section>
+<section v-else><button class="btn btn-ghost" @click="etapa=false;dia=categoria=0">← Trocar setor</button>
+<h2 class="my-5 text-2xl font-bold">01　Duração</h2>
+<div class="flex flex-wrap gap-2"><button v-for="(d,i) in duracoes" @click="dia=i" :class="['btn',i===dia?'btn-primary':'btn-neutral']">{{d}}</button></div>
+<h2 class="my-5 text-2xl font-bold">02　Categoria</h2>
+<button class="block w-full border-b border-base-300 py-4 text-left" v-for="(c,i) in categorias" @click="categoria=i" :class="{'text-primary':categoria===i}"><b>{{c[0]}}　/　{{dinheiro(preco(i))}}</b><span class="block">{{c[2]}}</span></button>
+</section>
+<aside class="grid gap-5"><article class="bilhete card gap-5 bg-accent p-7 text-accent-content">
+<b class="text-secondary uppercase">CajuFestival　/　{{atual.nome}}</b><h2 class="font-display text-4xl font-bold uppercase">{{selecionado[0]}}</h2>
+<p>{{duracoes[dia]}} • Natal, RN</p><b class="border-t border-dashed pt-6">{{categorias[categoria][0]}} • Lote 1　/　{{dinheiro(valor)}}</b></article>
+<p>Taxa de conveniência　R$ 18,00</p><strong class="text-2xl text-primary">Total　{{dinheiro(valor+18)}}</strong>
+<div class="flex gap-2"><a class="btn btn-neutral" :href="'mapa.html?palco='+palco+'&setor='+setor">Ver mapa</a>
+<button class="btn btn-primary flex-1" @click="etapa?adicionar():etapa=true">{{etapa?'Adicionar ao carrinho':'Escolher duração'}}</button></div></aside></div>
   </main>
-
-  <div id="footer"></div>
-  <script src="../scripts/components.js"></script>
+  <footer class="mx-auto flex w-[90%] flex-wrap justify-between gap-4 border-t border-base-300 py-8 text-sm"><b class="text-primary">CAJUFESTIVAL　 /　 NATAL, RN</b>Projeto acadêmico · Sem cobrança real</footer>
+</div>
 </body>
 </html>
